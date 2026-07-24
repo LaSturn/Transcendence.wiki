@@ -2,4 +2,4 @@
 
 ## Documentation
 
-- [[Comment lancer le frontend React en local?]]
+- [[Frontend — Installation et lancement local]]
