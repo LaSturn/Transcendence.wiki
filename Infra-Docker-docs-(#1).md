@@ -1,4 +1,4 @@
-# Infra architecture — request flow & persistence
+# Infra architecture — flow & persistence
 
 ## Terms
 - **HTTPS** — HTTP run over TLS: everything between browser and server is encrypted, and the
