@@ -1,5 +1,15 @@
 # Infra architecture — flow & persistence
 
+## TL;DR
+
+5 containers, 1 door in. **nginx** is the only one exposed to the outside (port `8443`) —
+it terminates TLS and routes by path to two independent services: **backend** (NestJS, handles `/api/`) and 
+**gamesvc** (Go, handles `/game/`). Neither talks to the other directly. Downstream,
+**backend** depends on **db** (Postgres, stores users) and **redis** (shared live state);
+**gamesvc** only depends on **redis**. Two named volumes (`pgdata`, `avatars_data`) keep data across restarts; everything else is disposable. A planned sixth piece — the **smart contract**
+module — will eventually receive tournament results from backend, but isn't wired in yet.
+
+
 ## Terms
 - **HTTPS** — HTTP run over TLS: everything between browser and server is encrypted, and the
   connection is authenticated with a certificate. In this stack it's the only protocol exposed
