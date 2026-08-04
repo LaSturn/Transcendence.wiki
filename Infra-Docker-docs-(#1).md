@@ -21,9 +21,10 @@
   `/api/` or `/game/`. Stands in for Christian's real frontend build, which isn't wired into
   nginx yet — once it is, this gets replaced by the actual compiled frontend.
 
+<img width="720" alt="ARCHITECTURE_DIAGRAM" src="https://github.com/user-attachments/assets/02381b00-cca2-4f1e-a404-ed9a8b67787f" />
 
-Solid arrows = request/data flow **and** `depends_on` order (nginx waits on backend + gamesvc;
-backend waits on db + redis; gamesvc waits on redis). Dashed arrows = a write to a persistence target, not a startup dependency.
+Solid arrows = request/data flow **and** `depends_on` order (nginx waits on backend + gamesvc backend waits on db + redis; gamesvc waits on redis).
+Dashed arrows = a write to a persistence target, not a startup dependency.
 
 **Legend**
 - 🟧 Persistent — has a named volume
