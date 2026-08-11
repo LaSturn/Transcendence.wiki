@@ -697,128 +697,10 @@ Click:
 Create issue
 ```
 
----
-
-## 20. Example issue for each member
-
-### Christian
-
-```txt
-[Frontend] Create frontend navigation flow
-```
-
-Labels:
-
-```txt
-type:docs
-area:frontend
-area:docs
-priority:P1-high
-module:web-frameworks
-```
-
-Milestone:
-
-```txt
-M0 – Project setup
-```
 
 ---
 
-### Philippe
-
-```txt
-[Pong] Create basic Phaser Pong prototype
-```
-
-Labels:
-
-```txt
-type:feature
-area:pong
-priority:P1-high
-module:web-based-game
-```
-
-Milestone:
-
-```txt
-M1 – Local playable Pong
-```
-
----
-
-### Dibran
-
-```txt
-[Infra] Create Docker Compose skeleton
-```
-
-Labels:
-
-```txt
-type:chore
-area:infra
-priority:P1-high
-```
-
-Milestone:
-
-```txt
-M0 – Project setup
-```
-
----
-
-### Leotrim
-
-```txt
-[Auth] Define User and Friends schema
-```
-
-Labels:
-
-```txt
-type:docs
-area:auth
-area:database
-priority:P1-high
-module:user-management
-```
-
-Milestone:
-
-```txt
-M0 – Project setup
-```
-
----
-
-### Jimmy
-
-```txt
-[Realtime] Research Go and Redis communication
-```
-
-Labels:
-
-```txt
-type:chore
-area:realtime
-area:backend
-priority:P1-high
-status:needs-decision
-```
-
-Milestone:
-
-```txt
-M0 – Project setup
-```
-
----
-
-## 21. Checklist before creating an issue
+## 20. Checklist before creating an issue
 
 Before clicking `Create issue`, check:
 
@@ -837,7 +719,7 @@ Before clicking `Create issue`, check:
 
 ---
 
-## 22. When to move an issue to Ready
+## 21. When to move an issue to Ready
 
 An issue can move from `Backlog` to `Ready` only if:
 
@@ -853,7 +735,7 @@ If one of these points is missing, keep the issue in `Backlog`.
 
 ---
 
-## 23. When an issue is Done
+## 22. When an issue is Done
 
 An issue is done only if:
 
@@ -870,7 +752,7 @@ Do not move an issue to `Done` simply because work has started.
 
 ---
 
-## 24. Simple rule for the team
+## 23. Simple rule for the team
 
 Use issues to make work visible.
 
