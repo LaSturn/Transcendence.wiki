@@ -75,6 +75,8 @@ connect / disconnect. The NestJS backend reads it **on demand** with `SISMEMBER 
 when it serves a profile or a friends list, in order to fill the `isOnline` field exposed to the
 frontend.
 
+![db_schema](./assets/db_schema.png)
+
 ## User object exposed to the frontend
 
 ```ts
