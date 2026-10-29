@@ -19,7 +19,34 @@ Phaser is of great help to keep the interface responsive. It scales objects to k
 
 Phaser also handles touch screen natively. This simplifies implementation and responsiveness client-side.
 
+On a mobile screen, we could simply add buttons on the side and tie their event listener to the control paddle function.
+
+```js
+const upButton = document.getElementById("up-button");
+
+if (!(upButton instanceof HTMLButtonElement)) {
+  throw new Error("Missing #up-button");
+}
+
+const setUp = (pressed: boolean) => {
+  // solo vs AI => controlPaddle(paddle, upKey: 1, downKey: 0)
+  cursors.up.isDown = true;
+};
+
+upButton.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  upButton.setPointerCapture(event.pointerId);
+  setUp(true);
+});
+
+const releaseUp = () => setUp(false);
+
+upButton.addEventListener("pointerup", releaseLeft);
+upButton.addEventListener("pointercancel", releaseLeft);
+upButton.addEventListener("lostpointercapture", releaseLeft);
+```
 
 ## Documentation
 
-https://rexrainbow.github.io/phaser3-rex-notes/docs/site/touchevents/#single-touch
+- https://rexrainbow.github.io/phaser3-rex-notes/docs/site/touchevents/#single-touch
+- https://developer.mozilla.org/en-US/docs/Web/API/Element/pointerdown_event
