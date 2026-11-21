@@ -18,7 +18,7 @@ Without the wallet's private key, blockchain-service runs in read-only mode: eve
 | Our contract | [`0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24`](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
 | The only wallet allowed to write | `0x5Aef8CeC19Ee54a08dDFa281bBd2ac3E98d5E9B9` |
 | Source code check | [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
-| Test contract, same wallet | `0x9C52A4A20906492C7934b72eA912AA8514e22014`, for every test that writes |
+| Test contract, same wallet | [`0x9C52A4A20906492C7934b72eA912AA8514e22014`](https://testnet.snowtrace.io/address/0x9C52A4A20906492C7934b72eA912AA8514e22014), for every test that writes. Same code, also [verified on Sourcify](https://sourcify.dev/server/repo-ui/43113/0x9C52A4A20906492C7934b72eA912AA8514e22014) |
 
 ![From a finished tournament to the blockchain](assets/tournament-to-blockchain.svg)
 
@@ -173,14 +173,21 @@ Last test with the real wallet (2026-11-21, on the test contract): we finished a
 
 The goal is to show a tournament played in the app ending up on Fuji and on the site.
 
-1. Before you start, on the server used for the demo (or locally after `make re`, with `WALLET_PRIVATE_KEY` set in `infra/.env`), open `/blockchain/health`. Check you see `"mode": "read-write"`, chain id 43113 and **our contract** `0xBfb7…eB24`. If it shows the test contract `0x9C52…2014`, empty `CONTRACT_ADDRESS`, `CHAIN_ID` and `CONTRACT_START_BLOCK` in `infra/.env`, then recreate the service so it reads them again: `docker compose --env-file infra/.env -f infra/docker-compose.yml up -d blockchain-service` (a plain `restart` keeps the old values).
-2. Open [our contract on Snowtrace](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) and note how many transactions it has.
+The server we use for the evaluation writes on the **test contract**. It's the exact same code, deployed by the same wallet and verified on Sourcify too, so the demo works the same on both. The only difference: the test contract's list also shows the tournaments we wrote while testing (names like `smoke_…` or `e2e_…`).
+
+| | Test contract (evaluation server) | Our contract (default of the repo) |
+|---|---|---|
+| Address | `0x9C52…2014` | `0xBfb7…eB24` |
+| Snowtrace | [open](https://testnet.snowtrace.io/address/0x9C52A4A20906492C7934b72eA912AA8514e22014) | [open](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
+| Sourcify | [exact match](https://sourcify.dev/server/repo-ui/43113/0x9C52A4A20906492C7934b72eA912AA8514e22014) | [exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
+
+1. Before you start, open `/blockchain/health` on the site used for the demo. Check you see `"mode": "read-write"`, chain id 43113, and note which contract it shows. Locally, `make re` with `WALLET_PRIVATE_KEY` in `infra/.env` gives our contract.
+2. Open that contract on Snowtrace (table above) and note how many transactions it has.
 3. Play a 4-player tournament to the end.
 4. On the tournament page you see "pending" for a few seconds, then the result with a link to Snowtrace.
 5. Open the link. The transaction goes from our wallet to the contract and calls `recordResult`. Refresh the contract page: there's one more transaction.
 6. Show that it can't be changed: the contract has no function to edit or delete a result, and writing the same tournament again fails with `AlreadyRecorded`.
-7. Show that the code on the chain is ours: [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24).
-
+7. Show that the code on the chain is ours: open the contract's Sourcify page (table above), it says exact match.
 ---
 
 ## Deploying a new contract
