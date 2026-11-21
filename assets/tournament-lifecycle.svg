@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 784" width="1180" height="784" role="img" aria-label="Life of a Tournament row (PostgreSQL)">
+  <title>Life of a Tournament row (PostgreSQL)</title>
+  <defs>
+    <style type="text/css">
+      text { font-family: Helvetica, Arial, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .frame-title { font-size: 13px; font-weight: 700; fill: #475569; }
+      .box-title { font-size: 13px; font-weight: 700; }
+      .box-sub { font-size: 12px; font-weight: 400; }
+      .lbl { font-size: 12px; font-weight: 400; }
+      .lbl-bold { font-size: 12px; font-weight: 700; }
+      .small { font-size: 11.5px; font-weight: 400; }
+      .small-bold { font-size: 11.5px; font-weight: 700; }
+      .caption { font-size: 11px; font-weight: 400; fill: #475569; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 1.6; }
+      .arrow-green { fill: none; stroke: #15803d; stroke-width: 1.6; }
+      .arrow-red { fill: none; stroke: #b91c1c; stroke-width: 1.6; }
+      .arrow-purple-dashed { fill: none; stroke: #6d28d9; stroke-width: 1.6; stroke-dasharray: 6,4; }
+      .callout-red { fill: none; stroke: #b91c1c; stroke-width: 1.3; stroke-dasharray: 4,3; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9"/>
+    </marker>
+  </defs>
+
+  <!-- Opaque white background -->
+  <rect x="0" y="0" width="1180" height="784" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="590" y="32" text-anchor="middle" class="title" font-family="Helvetica, Arial, sans-serif">Life of a Tournament row (PostgreSQL)</text>
+
+  <!-- ==================== TOP HALF: STATE DIAGRAM ==================== -->
+  <rect x="24" y="50" width="1132" height="292" rx="12" fill="#fafafa" stroke="#64748b" stroke-width="1.5" stroke-dasharray="8,5"/>
+  <text x="42" y="73" class="frame-title" font-family="Helvetica, Arial, sans-serif">State transitions</text>
+
+  <!-- Start dot -->
+  <circle cx="56" cy="196" r="9" fill="#1e293b"/>
+
+  <!-- Arrow: Start -> IN_PROGRESS -->
+  <line x1="65" y1="196" x2="256" y2="196" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="160" y="156" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">gamesvc:</text>
+  <text x="160" y="172" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">POST /internal/tournaments</text>
+  <text x="160" y="188" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">(4 players found)</text>
+
+  <!-- State: IN_PROGRESS (blue) -->
+  <rect x="258" y="168" width="146" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="331" y="201" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">IN_PROGRESS</text>
+  <text x="331" y="242" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif">row created: id = UUID,</text>
+  <text x="331" y="257" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif">players and scores empty</text>
+
+  <!-- Arrow: IN_PROGRESS -> FINISHED (green) -->
+  <path d="M 404 184 L 432 184 L 432 124 L 714 124" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="573" y="84" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">gamesvc: POST</text>
+  <text x="573" y="100" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">/internal/tournaments/:id/finish</text>
+  <text x="573" y="116" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">(the final's 2 players + scores)</text>
+
+  <!-- State: FINISHED (green) -->
+  <rect x="716" y="96" width="152" height="56" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+  <text x="792" y="129" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">FINISHED</text>
+  <text x="792" y="169" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif" fill="#166534">player1Id, player2Id, score1,</text>
+  <text x="792" y="184" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif" fill="#166534">score2, winnerId, finishedAt filled</text>
+
+  <!-- Dashed purple arrow: FINISHED -> PUBLISH box -->
+  <line x1="868" y1="124" x2="934" y2="124" class="arrow-purple-dashed" marker-end="url(#arr-purple)"/>
+
+  <!-- Small purple box: PUBLISH tournament_events -> blockchain -->
+  <rect x="936" y="96" width="204" height="56" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+  <text x="1038" y="120" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif">PUBLISH tournament_events</text>
+  <text x="1038" y="138" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" fill="#4c1d95">→ blockchain</text>
+
+  <!-- Red notes for FINISHED -->
+  <path d="M 868 142 L 896 142 L 896 202 L 908 202" class="callout-red"/>
+  <rect x="908" y="176" width="232" height="52" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="1024" y="197" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#b91c1c">finish on FINISHED → 409</text>
+  <text x="1024" y="216" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#b91c1c">cancel on FINISHED → 409</text>
+
+  <!-- Arrow: IN_PROGRESS -> CANCELLED (red) -->
+  <path d="M 404 208 L 432 208 L 432 288 L 714 288" class="arrow-red" marker-end="url(#arr-red)"/>
+  <text x="573" y="248" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">gamesvc: POST</text>
+  <text x="573" y="264" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">/internal/tournaments/:id/cancel</text>
+  <text x="573" y="280" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">(a player failed the ready check)</text>
+
+  <!-- State: CANCELLED (red) -->
+  <rect x="716" y="260" width="152" height="56" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="792" y="293" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">CANCELLED</text>
+
+  <!-- Red notes for CANCELLED -->
+  <line x1="868" y1="288" x2="908" y2="288" class="callout-red"/>
+  <rect x="908" y="262" width="232" height="52" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="1024" y="283" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#b91c1c">finish on CANCELLED → 409</text>
+  <text x="1024" y="302" text-anchor="middle" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#b91c1c">cancel on CANCELLED → 200 (no-op)</text>
+
+  <!-- ==================== BOTTOM HALF: ER DIAGRAM ==================== -->
+  <rect x="24" y="362" width="1132" height="346" rx="12" fill="#fafafa" stroke="#64748b" stroke-width="1.5" stroke-dasharray="8,5"/>
+  <text x="42" y="385" class="frame-title" font-family="Helvetica, Arial, sans-serif">PostgreSQL tables (entity-relationship)</text>
+
+  <!-- Table: Tournament -->
+  <rect x="64" y="402" width="430" height="284" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
+  <path d="M 72 402 L 486 402 Q 494 402 494 410 L 494 436 L 64 436 L 64 410 Q 64 402 72 402 Z" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+  <text x="82" y="424" class="box-title" font-family="Helvetica, Arial, sans-serif">Tournament</text>
+
+  <!-- Tournament rows (9 columns, 26px each starting at y=436) -->
+  <line x1="64" y1="464" x2="494" y2="464" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="455" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">id</text>
+  <text x="176" y="455" class="lbl" font-family="Helvetica, Arial, sans-serif">String UUID</text>
+  <text x="476" y="455" text-anchor="end" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#15803d">PK</text>
+
+  <line x1="64" y1="490" x2="494" y2="490" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="481" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">status</text>
+  <text x="176" y="481" class="small" font-family="Helvetica, Arial, sans-serif">IN_PROGRESS | FINISHED | CANCELLED</text>
+
+  <line x1="64" y1="516" x2="494" y2="516" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="507" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">player1Id</text>
+  <text x="176" y="507" class="lbl" font-family="Helvetica, Arial, sans-serif">Int?</text>
+  <text x="476" y="507" text-anchor="end" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#1d4ed8">FK</text>
+
+  <line x1="64" y1="542" x2="494" y2="542" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="533" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">player2Id</text>
+  <text x="176" y="533" class="lbl" font-family="Helvetica, Arial, sans-serif">Int?</text>
+  <text x="476" y="533" text-anchor="end" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#1d4ed8">FK</text>
+
+  <line x1="64" y1="568" x2="494" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="559" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">score1</text>
+  <text x="176" y="559" class="lbl" font-family="Helvetica, Arial, sans-serif">Int?</text>
+
+  <line x1="64" y1="594" x2="494" y2="594" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="585" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">score2</text>
+  <text x="176" y="585" class="lbl" font-family="Helvetica, Arial, sans-serif">Int?</text>
+
+  <line x1="64" y1="620" x2="494" y2="620" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="611" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">winnerId</text>
+  <text x="176" y="611" class="lbl" font-family="Helvetica, Arial, sans-serif">Int?</text>
+  <text x="476" y="611" text-anchor="end" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#1d4ed8">FK</text>
+
+  <line x1="64" y1="646" x2="494" y2="646" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="82" y="637" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">createdAt</text>
+  <text x="176" y="637" class="lbl" font-family="Helvetica, Arial, sans-serif">DateTime</text>
+
+  <text x="82" y="667" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">finishedAt</text>
+  <text x="176" y="667" class="lbl" font-family="Helvetica, Arial, sans-serif">DateTime?</text>
+
+  <!-- Table: User -->
+  <rect x="826" y="486" width="286" height="122" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
+  <path d="M 834 486 L 1104 486 Q 1112 486 1112 494 L 1112 520 L 826 520 L 826 494 Q 826 486 834 486 Z" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+  <text x="844" y="508" class="box-title" font-family="Helvetica, Arial, sans-serif">User</text>
+
+  <line x1="826" y1="548" x2="1112" y2="548" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="844" y="539" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">id</text>
+  <text x="936" y="539" class="lbl" font-family="Helvetica, Arial, sans-serif">Int</text>
+  <text x="1094" y="539" text-anchor="end" class="small-bold" font-family="Helvetica, Arial, sans-serif" fill="#15803d">PK</text>
+
+  <line x1="826" y1="576" x2="1112" y2="576" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="844" y="567" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">username</text>
+  <text x="936" y="567" class="lbl" font-family="Helvetica, Arial, sans-serif">String</text>
+
+  <text x="844" y="596" class="lbl" font-family="Helvetica, Arial, sans-serif" fill="#475569">...</text>
+
+  <!-- Three relation lines: Tournament -> User (many -> 1) -->
+  <!-- 1. player1Id -->
+  <path d="M 494 503 L 764 503 L 764 526 L 824 526" class="arrow-green" marker-end="url(#arr-green)"/>
+  <path d="M 494 497 L 505 503 L 494 509" fill="none" stroke="#15803d" stroke-width="1.4"/>
+  <text x="630" y="495" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"><tspan font-weight="700">player1Id</tspan>  (many → 1)</text>
+
+  <!-- 2. player2Id -->
+  <path d="M 494 535 L 824 535" class="arrow-green" marker-end="url(#arr-green)"/>
+  <path d="M 494 529 L 505 535 L 494 541" fill="none" stroke="#15803d" stroke-width="1.4"/>
+  <text x="630" y="553" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"><tspan font-weight="700">player2Id</tspan>  (many → 1)</text>
+
+  <!-- 3. winnerId -->
+  <path d="M 494 607 L 764 607 L 764 544 L 824 544" class="arrow-green" marker-end="url(#arr-green)"/>
+  <path d="M 494 601 L 505 607 L 494 613" fill="none" stroke="#15803d" stroke-width="1.4"/>
+  <text x="630" y="599" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"><tspan font-weight="700">winnerId</tspan>  (many → 1)</text>
+
+  <!-- Bottom Caption Strip (neutral) -->
+  <rect x="24" y="724" width="1132" height="42" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="590" y="750" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif"><tspan font-weight="700">Only the final is stored:</tspan> the 2 finalists, their scores and the winner.</text>
+</svg>

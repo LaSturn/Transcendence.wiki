@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 644" width="1180" height="644" role="img" aria-label="TournamentScores contract (Avalanche Fuji)">
+  <title>TournamentScores contract (Avalanche Fuji)</title>
+  <defs>
+    <style type="text/css">
+      text { font-family: Helvetica, Arial, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .col-title { font-size: 13px; font-weight: 700; }
+      .box-title { font-size: 13px; font-weight: 700; }
+      .box-sub { font-size: 12px; font-weight: 400; }
+      .small { font-size: 11.5px; font-weight: 400; }
+      .lbl { font-size: 12px; font-weight: 400; }
+      .lbl-bold { font-size: 12px; font-weight: 700; }
+      .arrow-amber { fill: none; stroke: #b45309; stroke-width: 1.6; }
+      .arrow-amber-dashed { fill: none; stroke: #b45309; stroke-width: 1.5; stroke-dasharray: 5,3; }
+      .arrow-blue { fill: none; stroke: #1d4ed8; stroke-width: 1.6; }
+    </style>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <!-- Opaque white background -->
+  <rect x="0" y="0" width="1180" height="644" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="590" y="32" text-anchor="middle" class="title" font-family="Helvetica, Arial, sans-serif">TournamentScores contract (Avalanche Fuji)</text>
+
+  <!-- Left: Big purple contract storage box -->
+  <rect x="24" y="54" width="486" height="478" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
+  <text x="44" y="80" font-size="14px" font-weight="700" font-family="Helvetica, Arial, sans-serif" fill="#4c1d95">TournamentScores</text>
+  <text x="490" y="80" text-anchor="end" class="box-sub" font-family="Helvetica, Arial, sans-serif" fill="#6d28d9">storage</text>
+
+  <!-- Storage Box 1: owner -->
+  <rect x="42" y="96" width="450" height="62" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.4"/>
+  <text x="58" y="121" class="box-title" font-family="Helvetica, Arial, sans-serif">owner <tspan font-weight="400">— address, immutable</tspan></text>
+  <text x="58" y="141" class="small" font-family="Helvetica, Arial, sans-serif" fill="#475569">(set by the constructor: the deployer)</text>
+
+  <!-- Storage Box 2: _results -->
+  <rect x="42" y="174" width="450" height="264" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.4"/>
+  <text x="58" y="199" class="box-title" font-family="Helvetica, Arial, sans-serif">_results <tspan font-weight="400">— mapping(uint256 tournamentId =&gt; Result)</tspan></text>
+
+  <!-- Nested struct: Result -->
+  <rect x="58" y="214" width="418" height="98" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="72" y="235" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">Result {</text>
+  <text x="90" y="254" class="lbl" font-family="Helvetica, Arial, sans-serif">player1: Player,</text>
+  <text x="90" y="272" class="lbl" font-family="Helvetica, Arial, sans-serif">player2: Player,</text>
+  <text x="90" y="290" class="lbl" font-family="Helvetica, Arial, sans-serif">recordedAt: uint64</text>
+  <text x="72" y="305" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">}</text>
+
+  <!-- Nested struct: Player -->
+  <rect x="58" y="324" width="418" height="100" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="72" y="345" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">Player {</text>
+  <text x="90" y="364" class="lbl" font-family="Helvetica, Arial, sans-serif">id: uint64 <tspan fill="#475569">(User.id),</tspan></text>
+  <text x="90" y="382" class="lbl" font-family="Helvetica, Arial, sans-serif">name: string <tspan fill="#475569">(username),</tspan></text>
+  <text x="90" y="400" class="lbl" font-family="Helvetica, Arial, sans-serif">score: uint32</text>
+  <text x="72" y="416" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">}</text>
+
+  <!-- Storage Box 3: _tournamentIds -->
+  <rect x="42" y="454" width="450" height="62" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.4"/>
+  <text x="58" y="479" class="box-title" font-family="Helvetica, Arial, sans-serif">_tournamentIds <tspan font-weight="400">— uint256[]</tspan></text>
+  <text x="58" y="499" class="small" font-family="Helvetica, Arial, sans-serif" fill="#475569">(insertion order, for listing)</text>
+
+  <!-- Right Column 1: write (onlyOwner) — yellow -->
+  <text x="738" y="72" text-anchor="middle" class="col-title" font-family="Helvetica, Arial, sans-serif" fill="#b45309">write (onlyOwner)</text>
+
+  <rect x="596" y="86" width="284" height="270" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+  <text x="738" y="112" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">recordResult(id, player1, player2)</text>
+
+  <!-- 5 checks box -->
+  <rect x="610" y="128" width="256" height="136" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+  <text x="624" y="148" class="small" font-family="Helvetica, Arial, sans-serif" font-weight="700">5 checks:</text>
+  <text x="624" y="168" class="small" font-family="Helvetica, Arial, sans-serif">• not already recorded</text>
+  <text x="624" y="186" class="small" font-family="Helvetica, Arial, sans-serif">• names not empty</text>
+  <text x="624" y="204" class="small" font-family="Helvetica, Arial, sans-serif">• ids &gt; 0</text>
+  <text x="624" y="222" class="small" font-family="Helvetica, Arial, sans-serif">• different players</text>
+  <text x="624" y="240" class="small" font-family="Helvetica, Arial, sans-serif">• no tie</text>
+
+  <!-- Event box -->
+  <rect x="610" y="276" width="256" height="66" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="738" y="296" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" font-weight="700">emits</text>
+  <text x="738" y="313" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" font-weight="700">TournamentResultRecorded</text>
+  <text x="738" y="330" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" fill="#475569">(tournamentId, winnerId, ...)</text>
+
+  <!-- Right Column 2: read (view, free) — blue -->
+  <text x="1033" y="72" text-anchor="middle" class="col-title" font-family="Helvetica, Arial, sans-serif" fill="#1d4ed8">read (view, free)</text>
+
+  <rect x="910" y="86" width="246" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="1033" y="117" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">getResult(id)</text>
+
+  <rect x="910" y="152" width="246" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="1033" y="183" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">getWinner(id)</text>
+
+  <rect x="910" y="218" width="246" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="1033" y="249" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">isRecorded(id)</text>
+
+  <rect x="910" y="284" width="246" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="1033" y="315" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">tournamentCount()</text>
+
+  <rect x="910" y="350" width="246" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="1033" y="381" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">getTournamentIds()</text>
+
+  <!-- Arrows connecting functions to storage -->
+  <!-- recordResult checks owner -->
+  <line x1="596" y1="127" x2="512" y2="127" class="arrow-amber-dashed" marker-end="url(#arr-amber)"/>
+  <text x="554" y="119" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">onlyOwner</text>
+
+  <!-- recordResult writes storage -->
+  <path d="M 738 356 L 738 418 L 512 418" class="arrow-amber" marker-end="url(#arr-amber)"/>
+  <text x="625" y="410" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">writes _results &amp; _tournamentIds</text>
+
+  <!-- read functions read storage -->
+  <path d="M 1033 402 L 1033 488 L 512 488" class="arrow-blue" marker-end="url(#arr-blue)"/>
+  <text x="772" y="480" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">reads storage (view, no gas)</text>
+
+  <!-- Bottom Strip (neutral) -->
+  <rect x="24" y="554" width="1132" height="68" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="590" y="581" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif"><tspan font-weight="700">tournament id:</tspan> backend UUID 3f2b8c1e-9a4d-… → uint256 (128 bits): never reused, even after a database reset.</text>
+  <text x="590" y="603" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif"><tspan font-weight="700">No update or delete function:</tspan> a result is permanent.</text>
+</svg>

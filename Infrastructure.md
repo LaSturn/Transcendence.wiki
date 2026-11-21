@@ -1,6 +1,6 @@
 # Infrastructure
 
-*Owner: Dibran (P1 — Infra / Docker / Blockchain). Source of truth: `infra/`, `Makefile`, `.github/workflows/ci.yml`.*
+*Owner: sedto (P1 — Infra / Docker / Blockchain). Source of truth: `infra/`, `Makefile`, `.github/workflows/ci.yml`.*
 
 ## TL;DR
 
@@ -52,12 +52,7 @@ Only nginx has a `ports:` entry. Every other service is reachable **only from th
 
 ### Startup order
 
-```
-db, redis ──healthy──▶ backend ──healthy──┐
-redis ────healthy──▶ gamesvc ──healthy────┤
-redis ────healthy──▶ chat-service ─healthy┼──▶ nginx   (make returns: the site works)
-redis ────healthy──▶ blockchain-service ──┘   (only "started": the site works without it)
-```
+![Startup order](assets/startup-order.svg)
 
 Every service has `restart: unless-stopped`: it comes back after a crash, but not after a manual `stop`.
 
@@ -166,6 +161,8 @@ Redis has **no persistence** (team decision): online status and pub/sub messages
 ## CI (GitHub Actions)
 
 Every push and pull request runs `.github/workflows/ci.yml`. Jobs only run for the folders that changed, and **CI result** is the single required check.
+
+![CI pipeline](assets/ci-pipeline.svg)
 
 | Job | Runs when | What it checks |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Blockchain — tournament scores on Avalanche
 
-*Owner: Dibran (P1). Module: **Blockchain — store tournament scores** (Major, 2 pts). Source of truth: `blockchain/` (contract) and `blockchain-service/` (writer + read API).*
+*Owner: sedto (P1). Module: **Blockchain — store tournament scores** (Major, 2 pts). Source of truth: `blockchain/` (contract) and `blockchain-service/` (writer + read API).*
 
 ## TL;DR
 
@@ -30,6 +30,8 @@ The module asks for tournament scores that are **public, permanent and verifiabl
 ## The contract — `blockchain/contracts/TournamentScores.sol`
 
 Solidity 0.8.28, optimizer on. One write per tournament: the **final**, with both players.
+
+![TournamentScores contract](assets/contract-storage.svg)
 
 ```solidity
 struct Player { uint64 id; string name; uint32 score; }   // id = User.id, name = username at match time
@@ -61,6 +63,8 @@ event TournamentResultRecorded(uint256 indexed tournamentId, uint64 indexed winn
 
 ## How a result gets on-chain
 
+> The backend side (the `finish` route, the `Tournament` table, the Redis signal) is detailed in **[[Tournament results, from the final to the chain|Tournament-Results]]**.
+
 1. **gamesvc** ends the final and calls the backend: `POST /internal/tournaments/:id/finish` (secret header, unreachable from outside).
 2. **backend** checks the result (no tie, two existing players), stores it in PostgreSQL (`FINISHED`), then publishes on Redis:
    ```json
@@ -72,38 +76,9 @@ event TournamentResultRecorded(uint256 indexed tournamentId, uint64 indexed winn
 4. It skips the tournament if `isRecorded` is already true, otherwise sends `recordResult` signed with the owner wallet, then waits for the receipt.
 5. The **frontend** polls `GET /blockchain/tournaments/<uuid>`: **202** while the transaction is on its way, then **200** with the result and the Snowtrace links.
 
-### The Redis link: channel `tournament_events`
-
-The backend and blockchain-service never call each other: they only share a Redis channel.
-
-| | |
-|---|---|
-| Publisher | backend, `RedisService.publishTournamentFinished` — called **after** the database update, so a result is always in PostgreSQL first |
-| Subscriber | blockchain-service (`src/subscriber.ts`), channel name from `TOURNAMENT_CHANNEL` (default `tournament_events`) |
-| Format | JSON, the message shown above. `type` decides what it is |
-| Redis down when publishing | the backend logs `Could not publish the tournament result`; the tournament stays `FINISHED` in the database |
-| Redis down on the subscriber side | the client reconnects and subscribes again on its own; the outage is logged once |
-
-What blockchain-service does with each message (`src/message.ts`, `src/handler.ts`):
-
-| Message | Result |
-|---|---|
-| `type` other than `tournament_finished` | ignored silently: the channel can carry other events |
-| not JSON, no `type`, `tournament_id` not a UUID | rejected, logged as `message rejected (<reason>)` |
-| player: `id` not a positive integer, `username` empty or longer than 32 characters, `score` not an integer between 0 and 2³²−1 | rejected (the contract types could not store it) |
-| same player twice, or a tie | rejected (the contract would revert anyway) |
-| valid | logged as `tournament <id> finished: alice 3 - 1 bob`, then queued for writing |
-
-To test the link by hand, without playing a tournament (only on a test contract):
-
-```bash
-docker compose --env-file infra/.env -f infra/docker-compose.yml exec redis \
-  redis-cli PUBLISH tournament_events '{"type":"tournament_finished","tournament_id":"<uuid>","player_1":{"id":1,"username":"alice","score":3},"player_2":{"id":2,"username":"bob","score":1}}'
-```
-
-`redis-cli` answers with the number of subscribers that received it: **1** means blockchain-service is listening, **0** means the message is lost.
-
 ### What makes the write path safe
+
+![Writing one result](assets/blockchain-write-path.svg)
 
 | Situation | What happens |
 |---|---|

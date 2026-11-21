@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 564" width="1160" height="564" role="img" aria-label="Startup order (docker compose depends_on)">
+  <title>Startup order (docker compose depends_on)</title>
+  <defs>
+    <style type="text/css">
+      text { font-family: Helvetica, Arial, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .col-title { font-size: 13px; font-weight: 700; fill: #475569; }
+      .box-title { font-size: 13px; font-weight: 700; }
+      .box-sub { font-size: 12px; font-weight: 400; }
+      .lbl { font-size: 12px; font-weight: 400; }
+      .lbl-bold { font-size: 12px; font-weight: 700; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 1.6; }
+      .arrow-dashed { fill: none; stroke: #475569; stroke-width: 1.6; stroke-dasharray: 6,4; }
+      .arrow-green { fill: none; stroke: #15803d; stroke-width: 1.6; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <!-- Opaque white background -->
+  <rect x="0" y="0" width="1160" height="564" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="580" y="32" text-anchor="middle" class="title" font-family="Helvetica, Arial, sans-serif">Startup order (docker compose depends_on)</text>
+
+  <!-- Column Headers -->
+  <text x="160" y="70" text-anchor="middle" class="col-title" font-family="Helvetica, Arial, sans-serif">1. Data</text>
+  <text x="560" y="70" text-anchor="middle" class="col-title" font-family="Helvetica, Arial, sans-serif">2. Services</text>
+  <text x="990" y="70" text-anchor="middle" class="col-title" font-family="Helvetica, Arial, sans-serif">3. Entry point</text>
+
+  <!-- Column 1: Data (green) -->
+  <!-- db -->
+  <rect x="40" y="96" width="240" height="84" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="160" y="122" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">db</text>
+  <text x="160" y="142" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">PostgreSQL</text>
+  <text x="160" y="162" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif" fill="#166534">healthcheck: pg_isready</text>
+
+  <!-- redis -->
+  <rect x="40" y="290" width="240" height="84" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="160" y="324" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">redis</text>
+  <text x="160" y="346" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif" fill="#166534">healthcheck: redis-cli ping</text>
+
+  <!-- Column 2: Services (blue) -->
+  <!-- backend -->
+  <rect x="430" y="96" width="260" height="78" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="560" y="124" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">backend</text>
+  <text x="560" y="146" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">waits: db healthy + redis healthy</text>
+
+  <!-- gamesvc -->
+  <rect x="430" y="198" width="260" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="560" y="226" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">gamesvc</text>
+  <text x="560" y="248" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">waits: redis healthy</text>
+
+  <!-- chat-service -->
+  <rect x="430" y="296" width="260" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="560" y="324" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">chat-service</text>
+  <text x="560" y="346" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">waits: redis healthy</text>
+
+  <!-- blockchain-service -->
+  <rect x="430" y="394" width="260" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="560" y="422" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">blockchain-service</text>
+  <text x="560" y="444" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">waits: redis healthy</text>
+
+  <!-- Column 3: Entry (yellow) -->
+  <!-- nginx -->
+  <rect x="860" y="166" width="260" height="180" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+  <text x="990" y="261" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">nginx</text>
+
+  <!-- Note box under nginx (neutral) -->
+  <rect x="860" y="370" width="260" height="98" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="990" y="394" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">nginx starts once backend,</text>
+  <text x="990" y="411" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">gamesvc and chat are healthy.</text>
+  <text x="990" y="434" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">blockchain-service only has to be</text>
+  <text x="990" y="451" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">started: the site works without it.</text>
+
+  <!-- Arrows: Column 1 -> Column 2 (all "healthy") -->
+  <!-- db -> backend -->
+  <line x1="280" y1="122" x2="428" y2="122" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="354" y="114" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- redis -> backend -->
+  <path d="M 280 306 L 326 306 L 326 154 L 428 154" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="380" y="146" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- redis -> gamesvc -->
+  <path d="M 280 322 L 348 322 L 348 235 L 428 235" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="388" y="227" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- redis -> chat-service -->
+  <line x1="280" y1="338" x2="428" y2="338" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="388" y="330" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- redis -> blockchain-service -->
+  <path d="M 280 356 L 338 356 L 338 431 L 428 431" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="384" y="423" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- Arrows: Column 2 -> Column 3 (nginx) -->
+  <!-- backend -> nginx ("healthy") -->
+  <path d="M 690 135 L 796 135 L 796 196 L 858 196" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="743" y="127" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- gamesvc -> nginx ("healthy") -->
+  <line x1="690" y1="235" x2="858" y2="235" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="743" y="227" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- chat-service -> nginx ("healthy") -->
+  <path d="M 690 333 L 780 333 L 780 280 L 858 280" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="735" y="325" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">healthy</text>
+
+  <!-- blockchain-service -> nginx ("started", DASHED) -->
+  <path d="M 690 431 L 804 431 L 804 322 L 858 322" class="arrow-dashed" marker-end="url(#arr-dashed)"/>
+  <text x="747" y="423" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">started</text>
+
+  <!-- Bottom Note Box (neutral) -->
+  <rect x="40" y="498" width="1080" height="44" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="580" y="525" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">All services: <tspan font-weight="700">restart: unless-stopped</tspan></text>
+</svg>
