@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 730" width="1220" height="730" role="img" aria-label="Smoke test: 18 checks, all through nginx">
+  <title>Smoke test: 18 checks, all through nginx</title>
+  <defs>
+    <style type="text/css">
+      text { font-family: Helvetica, Arial, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .box-title { font-size: 13px; font-weight: 700; }
+      .box-sub { font-size: 12px; font-weight: 400; }
+      .chk { font-size: 12px; font-weight: 400; }
+      .code-ok { font-size: 12px; font-weight: 700; fill: #15803d; }
+      .code-red { font-size: 12px; font-weight: 700; fill: #b91c1c; }
+      .code-amb { font-size: 12px; font-weight: 700; fill: #b45309; }
+      .count { font-size: 11.5px; font-weight: 700; fill: #475569; }
+      .lbl { font-size: 12px; font-weight: 400; }
+      .lbl-bold { font-size: 12px; font-weight: 700; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 1.6; }
+      .arrow-amber { fill: none; stroke: #b45309; stroke-width: 1.6; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <!-- Opaque white background -->
+  <rect x="0" y="0" width="1220" height="730" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="610" y="32" text-anchor="middle" class="title" font-family="Helvetica, Arial, sans-serif">Smoke test: 18 checks, all through nginx</text>
+
+  <!-- Left Box: infra/smoke-test.sh -->
+  <rect x="24" y="310" width="186" height="96" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="117" y="340" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">infra/smoke-test.sh</text>
+  <text x="117" y="361" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(curl, like a browser)</text>
+  <rect x="71" y="374" width="92" height="22" rx="11" fill="#e2e8f0"/>
+  <text x="117" y="389" text-anchor="middle" class="count" font-family="Helvetica, Arial, sans-serif">18 checks</text>
+
+  <!-- Arrow: smoke-test.sh -> nginx -->
+  <line x1="210" y1="358" x2="296" y2="358" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="253" y="348" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">HTTPS</text>
+
+  <!-- Big Yellow Box: nginx :8443 -->
+  <rect x="298" y="196" width="164" height="324" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+  <text x="380" y="346" text-anchor="middle" font-size="15px" font-weight="700" font-family="Helvetica, Arial, sans-serif">nginx :8443</text>
+  <text x="380" y="370" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif" fill="#78350f">(only entry point)</text>
+
+  <!-- Routing Arrows: nginx -> 6 targets (zero crossings) -->
+  <!-- 1. nginx itself -->
+  <path d="M 462 226 L 496 226 L 496 121 L 562 121" class="arrow-amber" marker-end="url(#arr-amber)"/>
+  <!-- 2. backend -->
+  <path d="M 462 276 L 516 276 L 516 237 L 562 237" class="arrow" marker-end="url(#arr-slate)"/>
+  <!-- 3. backend + PostgreSQL -->
+  <line x1="462" y1="325" x2="562" y2="325" class="arrow" marker-end="url(#arr-slate)"/>
+  <!-- 4. gamesvc -->
+  <line x1="462" y1="410" x2="562" y2="410" class="arrow" marker-end="url(#arr-slate)"/>
+  <!-- 5. chat-service -->
+  <path d="M 462 456 L 516 456 L 516 495 L 562 495" class="arrow" marker-end="url(#arr-slate)"/>
+  <!-- 6. blockchain-service -->
+  <path d="M 462 496 L 496 496 L 496 594 L 562 594" class="arrow" marker-end="url(#arr-slate)"/>
+
+  <!-- Target 1: nginx itself (6 checks) -->
+  <rect x="564" y="54" width="632" height="134" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/>
+  <text x="582" y="78" class="box-title" font-family="Helvetica, Arial, sans-serif">nginx itself</text>
+  <text x="1178" y="78" text-anchor="end" class="count" font-family="Helvetica, Arial, sans-serif" fill="#78350f">6 checks</text>
+  <rect x="578" y="88" width="604" height="88" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.1"/>
+  <text x="594" y="111" class="chk" font-family="Helvetica, Arial, sans-serif">/ → <tspan class="code-ok">200</tspan></text>
+  <text x="594" y="135" class="chk" font-family="Helvetica, Arial, sans-serif">http:// → <tspan class="code-amb">301</tspan></text>
+  <text x="594" y="159" class="chk" font-family="Helvetica, Arial, sans-serif">/game/... page reload → <tspan class="code-ok">200</tspan> (React)</text>
+  <text x="920" y="111" class="chk" font-family="Helvetica, Arial, sans-serif">/uploads/missing → <tspan class="code-red">404</tspan></text>
+  <text x="920" y="135" class="chk" font-family="Helvetica, Arial, sans-serif">/api/internal → <tspan class="code-red">404</tspan></text>
+  <text x="920" y="159" class="chk" font-family="Helvetica, Arial, sans-serif">/API/INTERNAL → <tspan class="code-red">404</tspan></text>
+
+  <!-- Target 2: backend (2 checks) -->
+  <rect x="564" y="200" width="632" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="582" y="224" class="box-title" font-family="Helvetica, Arial, sans-serif">backend</text>
+  <text x="1178" y="224" text-anchor="end" class="count" font-family="Helvetica, Arial, sans-serif">2 checks</text>
+  <text x="582" y="253" class="chk" font-family="Helvetica, Arial, sans-serif">/api/auth/me → <tspan class="code-ok">204</tspan></text>
+  <text x="820" y="253" class="chk" font-family="Helvetica, Arial, sans-serif">protected route without session → <tspan class="code-red">401</tspan></text>
+
+  <!-- Target 3: backend + PostgreSQL (3 checks) -->
+  <rect x="564" y="288" width="632" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="582" y="312" class="box-title" font-family="Helvetica, Arial, sans-serif">backend +</text>
+  <rect x="660" y="297" width="96" height="22" rx="11" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="708" y="312" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" fill="#15803d">PostgreSQL</text>
+  <text x="1178" y="312" text-anchor="end" class="count" font-family="Helvetica, Arial, sans-serif">3 checks</text>
+  <text x="582" y="341" class="chk" font-family="Helvetica, Arial, sans-serif">register → <tspan class="code-ok">201</tspan></text>
+  <text x="752" y="341" class="chk" font-family="Helvetica, Arial, sans-serif">login → <tspan class="code-ok">200</tspan></text>
+  <text x="900" y="341" class="chk" font-family="Helvetica, Arial, sans-serif">profile with cookie → <tspan class="code-ok">200</tspan></text>
+
+  <!-- Target 4: gamesvc (1 check) -->
+  <rect x="564" y="376" width="632" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="582" y="400" class="box-title" font-family="Helvetica, Arial, sans-serif">gamesvc</text>
+  <text x="1178" y="400" text-anchor="end" class="count" font-family="Helvetica, Arial, sans-serif">1 check</text>
+  <text x="582" y="427" class="chk" font-family="Helvetica, Arial, sans-serif">/game/health → <tspan class="code-ok">200</tspan></text>
+
+  <!-- Target 5: chat-service (2 checks) -->
+  <rect x="564" y="458" width="632" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="582" y="482" class="box-title" font-family="Helvetica, Arial, sans-serif">chat-service</text>
+  <text x="1178" y="482" text-anchor="end" class="count" font-family="Helvetica, Arial, sans-serif">2 checks</text>
+  <text x="582" y="511" class="chk" font-family="Helvetica, Arial, sans-serif">Socket.IO polling → <tspan class="code-ok">200</tspan></text>
+  <text x="820" y="511" class="chk" font-family="Helvetica, Arial, sans-serif">WebSocket upgrade → <tspan class="code-ok">101</tspan></text>
+
+  <!-- Target 6: blockchain-service (4 checks) -->
+  <rect x="564" y="546" width="632" height="96" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="582" y="570" class="box-title" font-family="Helvetica, Arial, sans-serif">blockchain-service</text>
+  <text x="1178" y="570" text-anchor="end" class="count" font-family="Helvetica, Arial, sans-serif">4 checks</text>
+  <text x="582" y="598" class="chk" font-family="Helvetica, Arial, sans-serif">/blockchain/health → <tspan class="code-ok">200</tspan></text>
+  <text x="860" y="598" class="chk" font-family="Helvetica, Arial, sans-serif">list → <tspan class="code-ok">200</tspan></text>
+  <text x="582" y="623" class="chk" font-family="Helvetica, Arial, sans-serif">malformed URL → <tspan class="code-red">400</tspan></text>
+  <text x="860" y="623" class="chk" font-family="Helvetica, Arial, sans-serif">still up → <tspan class="code-ok">200</tspan></text>
+
+  <!-- Bottom Caption Strip -->
+  <rect x="24" y="664" width="1172" height="44" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="610" y="691" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">Runs in CI after <tspan font-weight="700">docker compose up --wait</tspan>, and locally after <tspan font-weight="700">make</tspan></text>
+</svg>

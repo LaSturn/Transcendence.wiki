@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 786" width="1240" height="786" role="img" aria-label="Reading a result: GET /blockchain/tournaments/:id">
+  <title>Reading a result: GET /blockchain/tournaments/:id</title>
+  <defs>
+    <style type="text/css">
+      text { font-family: Helvetica, Arial, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .frame-title { font-size: 13px; font-weight: 700; fill: #475569; }
+      .box-title { font-size: 13px; font-weight: 700; }
+      .box-sub { font-size: 12px; font-weight: 400; }
+      .lbl { font-size: 12px; font-weight: 400; }
+      .lbl-bold { font-size: 12px; font-weight: 700; }
+      .small { font-size: 11.5px; font-weight: 400; }
+      .caption { font-size: 11.5px; font-weight: 400; fill: #475569; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 1.6; }
+      .arrow-red { fill: none; stroke: #b91c1c; stroke-width: 1.6; }
+      .arrow-amber { fill: none; stroke: #b45309; stroke-width: 1.6; }
+      .arrow-green { fill: none; stroke: #15803d; stroke-width: 1.6; }
+      .arrow-purple { fill: none; stroke: #6d28d9; stroke-width: 1.6; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9"/>
+    </marker>
+  </defs>
+
+  <!-- Opaque white background -->
+  <rect x="0" y="0" width="1240" height="786" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="620" y="30" text-anchor="middle" class="title" font-family="Helvetica, Arial, sans-serif">Reading a result: GET /blockchain/tournaments/:id</text>
+
+  <!-- Left Frame: blockchain-service (approx 60% width) -->
+  <rect x="20" y="50" width="736" height="716" rx="12" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="38" y="74" class="frame-title" font-family="Helvetica, Arial, sans-serif">blockchain-service</text>
+
+  <!-- Start box -->
+  <rect x="44" y="88" width="332" height="54" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="210" y="111" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">GET /blockchain/tournaments/&lt;id&gt;</text>
+  <text x="210" y="130" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(through nginx, 10 req/s per IP)</text>
+
+  <line x1="210" y1="142" x2="210" y2="168" class="arrow" marker-end="url(#arr-slate)"/>
+
+  <!-- Diamond 1: id is a UUID? -->
+  <polygon points="210,170 332,204 210,238 88,204" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="210" y="209" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">id is a UUID?</text>
+
+  <!-- Diamond 1 no -> 400 -->
+  <line x1="332" y1="204" x2="476" y2="204" class="arrow-red" marker-end="url(#arr-red)"/>
+  <text x="404" y="195" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">no</text>
+
+  <rect x="478" y="178" width="256" height="52" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="606" y="209" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">400 Not a tournament UUID</text>
+
+  <!-- Diamond 1 yes -> Diamond 2 -->
+  <line x1="210" y1="238" x2="210" y2="268" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="224" y="257" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">yes</text>
+
+  <!-- Diamond 2: still in the write queue? -->
+  <polygon points="210,270 346,308 210,346 74,308" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="210" y="304" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">still in the</text>
+  <text x="210" y="320" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">write queue?</text>
+
+  <!-- Diamond 2 yes -> 202 pending -->
+  <line x1="346" y1="308" x2="476" y2="308" class="arrow-amber" marker-end="url(#arr-amber)"/>
+  <text x="411" y="299" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">yes</text>
+
+  <rect x="478" y="282" width="256" height="52" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/>
+  <text x="606" y="313" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">202 pending</text>
+
+  <!-- Diamond 2 no -> Action 1 -->
+  <line x1="210" y1="346" x2="210" y2="378" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="224" y="366" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">no</text>
+
+  <!-- Action 1: getResult on the contract -->
+  <rect x="54" y="380" width="312" height="56" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+  <text x="210" y="404" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">getResult on the contract</text>
+  <text x="210" y="422" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(cached once found)</text>
+
+  <!-- Action 1 RPC error -> 502 -->
+  <line x1="366" y1="408" x2="476" y2="408" class="arrow-red" marker-end="url(#arr-red)"/>
+  <text x="421" y="399" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">RPC error</text>
+
+  <rect x="478" y="382" width="256" height="52" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="606" y="413" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">502 Blockchain unreachable</text>
+
+  <!-- Action 1 -> Diamond 3 -->
+  <line x1="210" y1="436" x2="210" y2="466" class="arrow-purple" marker-end="url(#arr-purple)"/>
+
+  <!-- Diamond 3: recorded? -->
+  <polygon points="210,468 318,502 210,536 102,502" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="210" y="507" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">recorded?</text>
+
+  <!-- Diamond 3 no -> 404 -->
+  <line x1="318" y1="502" x2="476" y2="502" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="397" y="493" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">no</text>
+
+  <rect x="478" y="476" width="256" height="52" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="606" y="507" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">404 Tournament not recorded</text>
+
+  <!-- Diamond 3 yes -> Action 2 -->
+  <line x1="210" y1="536" x2="210" y2="568" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="224" y="556" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">yes</text>
+
+  <!-- Action 2: find transaction in chain history -->
+  <rect x="54" y="570" width="312" height="56" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+  <text x="210" y="594" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">find its transaction in</text>
+  <text x="210" y="612" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">the chain history (cached)</text>
+
+  <!-- Action 2 -> Green 200 end -->
+  <line x1="210" y1="626" x2="210" y2="660" class="arrow-green" marker-end="url(#arr-green)"/>
+
+  <!-- Green end box: 200 recorded -->
+  <rect x="36" y="662" width="348" height="82" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+  <text x="210" y="687" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">200 recorded</text>
+  <text x="210" y="707" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">players, winner, date + Snowtrace links</text>
+  <text x="210" y="727" text-anchor="middle" class="small" font-family="Helvetica, Arial, sans-serif" fill="#166534">(transaction: null if not found)</text>
+
+  <!-- Right Frame: Frontend (tournament page) (approx 40% width) -->
+  <rect x="778" y="50" width="442" height="716" rx="12" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="796" y="74" class="frame-title" font-family="Helvetica, Arial, sans-serif">Frontend (tournament page)</text>
+
+  <!-- State 1: LOADING -->
+  <rect x="836" y="100" width="268" height="62" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="970" y="126" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">LOADING</text>
+  <text x="970" y="146" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">calls the API every 2 s</text>
+
+  <!-- LOADING -> PENDING (202 or 404) -->
+  <line x1="970" y1="162" x2="970" y2="234" class="arrow-amber" marker-end="url(#arr-amber)"/>
+  <text x="984" y="202" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">202 or 404</text>
+
+  <!-- State 2: PENDING -->
+  <rect x="836" y="236" width="268" height="68" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+  <text x="970" y="263" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">PENDING</text>
+  <text x="970" y="283" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">"being written on-chain"</text>
+
+  <!-- Loop arrow on PENDING: next try in 2 s -->
+  <path d="M 1104 254 L 1136 254 L 1136 288 L 1106 288" class="arrow-amber" marker-end="url(#arr-amber)"/>
+  <text x="1144" y="267" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">next try</text>
+  <text x="1144" y="283" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">in 2 s</text>
+
+  <!-- LOADING -> RECORDED direct shortcut on 200 (left lane) -->
+  <path d="M 836 131 L 806 131 L 806 435 L 834 435" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="806" y="286" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">200</text>
+
+  <!-- PENDING -> RECORDED (200) -->
+  <line x1="970" y1="304" x2="970" y2="398" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="984" y="355" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">200</text>
+
+  <!-- State 3: RECORDED (green) -->
+  <rect x="836" y="400" width="308" height="70" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+  <text x="990" y="427" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">RECORDED</text>
+  <text x="990" y="449" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">result + "View transaction on Snowtrace"</text>
+
+  <!-- PENDING -> ERROR (too many tries / other error, routed cleanly around RECORDED) -->
+  <path d="M 1068 304 L 1068 350 L 1178 350 L 1178 524 L 990 524 L 990 568" class="arrow-red" marker-end="url(#arr-red)"/>
+  <text x="1058" y="514" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">too many tries / other error</text>
+
+  <!-- State 4: ERROR (red) -->
+  <rect x="836" y="570" width="308" height="70" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="990" y="597" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">ERROR</text>
+  <text x="990" y="619" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">message + Retry button</text>
+
+  <!-- Grey caption under state machine -->
+  <text x="999" y="688" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif">404 is retried too: the result may not</text>
+  <text x="999" y="706" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif">have reached the service yet</text>
+</svg>

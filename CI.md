@@ -15,6 +15,8 @@
 
 ## Jobs
 
+![Which jobs run for a change](assets/ci-path-filters.svg)
+
 | Job | Runs when this changed | Commands | What is really checked |
 |---|---|---|---|
 | Basic repository checks | always | file checks, `git ls-files`, `docker compose config` | `README.md`, `.gitignore`, `infra/.env.example` exist · **no `.env` file committed** (only `.env.example`) · the compose file is valid |
@@ -43,6 +45,8 @@ Node versions come from the `.nvmrc` files, Go from `gamesvc/go.mod`: the CI use
 ### Smoke test — `infra/smoke-test.sh [base_url]`
 
 18 checks, all **through nginx**, like a browser. Run it locally after `make`:
+
+![Smoke test map](assets/smoke-test-map.svg)
 
 ```bash
 make && ./infra/smoke-test.sh

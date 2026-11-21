@@ -117,6 +117,8 @@ $C up -d --build --no-deps chat-service
 
 ## Secrets and configuration
 
+![Secrets and configuration](assets/secrets-config.svg)
+
 `make` creates `infra/.env` from `infra/.env.example` **once** and fills the two secrets with 64 random hex characters. It never overwrites an existing `infra/.env`.
 
 | Variable | Used by | Notes |
@@ -133,6 +135,8 @@ $C up -d --build --no-deps chat-service
 ---
 
 ## Data
+
+![What each make command keeps](assets/data-lifecycle.svg)
 
 | Volume | Mounted in | Content | Survives `make clean` | Survives `make fclean` |
 |---|---|---|---|---|

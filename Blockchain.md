@@ -98,6 +98,8 @@ event TournamentResultRecorded(uint256 indexed tournamentId, uint64 indexed winn
 
 All `GET`, rate-limited by nginx to 10 requests/s per IP.
 
+![Reading a result](assets/blockchain-read-api.svg)
+
 | Route | Answer |
 |---|---|
 | `/blockchain/tournaments/<uuid>` | **200** result · **202** being written · **404** not recorded · **400** not a UUID · **502** chain unreachable |
@@ -120,6 +122,8 @@ A recorded tournament:
   "contract": { "address": "0xBfb7…eB24", "url": "https://testnet.snowtrace.io/address/0xBfb7…eB24" }
 }
 ```
+
+**Frontend:** the tournament page asks every 2 s and treats 202 and 404 as "not yet" (the signal may not have reached the service). On `develop` it gives up after 15 tries (~30 s) and shows a Retry button, while a write can be retried for ~90 s: PR #250 raises it to 45 tries (~90 s).
 
 The result always comes from the contract itself. The transaction is looked up in the chain's history and cached; if it cannot be found, `transaction` is `null` but the result is still returned.
 
