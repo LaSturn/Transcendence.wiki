@@ -42,7 +42,7 @@ The checks run in this order, and the first one that fails stops everything:
 |---|---|---|
 | 1 | the `X-Internal-Secret` header matches `INTERNAL_SECRET` | 401 Invalid internal secret |
 | 2 | `:id` is a UUID | 400 uuid is expected |
-| 3 | the body has `player1` and `player2`, each with a whole number `id` of at least 1 and a whole number `score` of at least 0, and nothing else | 400, with the field that's wrong |
+| 3 | the body has `player1` and `player2`, each with a whole number `id` of at least 1 and a whole number `score` of at least 0, both at most 2147483647 (the largest PostgreSQL integer), and nothing else | 400, with the field that's wrong |
 | 4 | the tournament exists | 404 Tournament doesn't exist |
 | 5 | it's still in progress | 409 Tournament is finished, or is cancelled |
 | 6 | two different players, and no tie | 400 Wrong id or result |
@@ -50,7 +50,7 @@ The checks run in this order, and the first one that fails stops everything:
 
 If everything is fine, the backend:
 
-1. updates the row: `FINISHED`, both players, both scores, the winner (the higher score) and the time;
+1. updates the row: `FINISHED`, both players, both scores, the winner (the higher score) and the time. The update only goes through if the row is still `IN_PROGRESS` at that very moment: if two calls arrive together (two `finish`, or a `finish` and a `cancel`), only the first one wins and the other gets 409 Tournament is no longer in progress;
 2. sends the signal on Redis (section 4).
 
 If Redis fails at that point, the backend only logs it. The result is already saved, and gamesvc still gets its 200.

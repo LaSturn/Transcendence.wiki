@@ -67,8 +67,6 @@ make && ./infra/smoke-test.sh
 | chat-service | Socket.IO polling (200) and the WebSocket upgrade (101) |
 | blockchain-service | `/blockchain/health` (200), the tournament list (200), a broken URL (400), and the service is still up after it (200) |
 
-On macOS, the system bash is version 3.2, which breaks the JSON bodies of the register and login requests. Run the script with a recent bash (`brew install bash`, then `/opt/homebrew/bin/bash infra/smoke-test.sh`).
-
 ---
 
 ## Good to know

@@ -133,7 +133,7 @@ A recorded tournament looks like this:
 
 The result always comes straight from the contract. The service then looks for the matching transaction in the chain's history, so it can give you the Snowtrace link. If it can't find it, `transaction` is `null`, but you still get the result.
 
-On the tournament page, the frontend asks every 2 seconds. It treats 202 and 404 the same way, as "not yet", because the signal may not have reached the service. On `develop` it gives up after 15 tries (about 30 seconds) and shows a Retry button. But a write can take up to about 90 seconds when Fuji is struggling, so PR #250 raises the limit to 45 tries.
+On the tournament page, the frontend asks every 2 seconds. It treats 202 and 404 the same way, as "not yet", because the signal may not have reached the service. It gives up after 45 tries (about 90 seconds), long enough for a write while Fuji is struggling, and then shows a Retry button. If blockchain-service itself is down (nginx answers 502, 503 or 504), the page says "Blockchain service unavailable."
 
 ---
 
@@ -173,7 +173,7 @@ Last test with the real wallet (2026-11-21, on the test contract): we finished a
 
 The goal is to show a tournament played in the app ending up on Fuji and on the site.
 
-1. Before you start: run `make re`, with `WALLET_PRIVATE_KEY` set in `infra/.env`. Open https://localhost:8443/blockchain/health and check you see `"mode": "read-write"`, chain id 43113 and our contract.
+1. Before you start, on the server used for the demo (or locally after `make re`, with `WALLET_PRIVATE_KEY` set in `infra/.env`), open `/blockchain/health`. Check you see `"mode": "read-write"`, chain id 43113 and **our contract** `0xBfb7…eB24`. If it shows the test contract `0x9C52…2014`, empty `CONTRACT_ADDRESS`, `CHAIN_ID` and `CONTRACT_START_BLOCK` in `infra/.env`, then recreate the service so it reads them again: `docker compose --env-file infra/.env -f infra/docker-compose.yml up -d blockchain-service` (a plain `restart` keeps the old values).
 2. Open [our contract on Snowtrace](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) and note how many transactions it has.
 3. Play a 4-player tournament to the end.
 4. On the tournament page you see "pending" for a few seconds, then the result with a link to Snowtrace.

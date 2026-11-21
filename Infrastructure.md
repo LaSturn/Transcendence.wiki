@@ -161,7 +161,6 @@ Every pull request to `develop` or `main`, and every merge on them, runs the CI.
 | nginx keeps restarting with `zone "backend" is too small` | an old config on a machine with 16 KB pages | pull `develop`, the zones are now `1m` |
 | 502 or 504 on one part of the site only | that service is stopped or unhealthy | check `make logs`, then `docker compose … up -d <service>` |
 | 429 on `/blockchain/` | more than 10 requests per second from your IP, past a burst of 20 | wait a second |
-| Smoke test fails on register and login, on macOS | macOS ships bash 3.2, which mangles the JSON bodies | run it with a recent bash (`brew install bash`, then `/opt/homebrew/bin/bash infra/smoke-test.sh`) |
 | `make` hangs and containers stay `Created` | the Docker Desktop VM crashed | Docker Desktop, Troubleshoot, Restart. Not "Clean / Purge data" |
 
 ---
