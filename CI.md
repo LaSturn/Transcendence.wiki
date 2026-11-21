@@ -1,78 +1,81 @@
-# CI — GitHub Actions
+# CI
 
-*Owner: sedto (P1). Source of truth: `.github/workflows/ci.yml`, `infra/smoke-test.sh`.*
+*Maintained by sedto. The workflow is `.github/workflows/ci.yml`, the smoke test is `infra/smoke-test.sh`.*
 
-## TL;DR
+## In short
 
-- Every **pull request** to `develop` or `main`, and every **push** on them, runs the CI. It can also be started by hand (*Actions → CI → Run workflow*).
-- Each service job **only runs when its folder changed**. A change to the workflow itself runs everything.
-- The **Docker stack** job builds and starts the 7 containers like `make` does, then checks them through nginx with the smoke test.
-- **CI result** sums up every job into a single check. It is the one to require before merging. Branch protection is **not enabled** on the repository today, so GitHub does not block a merge: the team checks it before merging.
+The CI runs on GitHub Actions for every pull request to `develop` or `main`, and for every push on those branches. You can also start it by hand from the Actions tab (CI, then "Run workflow").
+
+To save time, each service is only checked when its folder changed. If you touch the workflow itself, everything runs.
+
+The most useful job is the Docker stack test. It builds and starts the 7 containers the same way `make` does, then checks the whole site through nginx.
+
+At the end, one check called **CI result** sums up all the others. That's the one to look at before merging. It isn't enforced by GitHub, because branch protection isn't turned on for the repository, so it's up to us to check it.
 
 ![CI pipeline](assets/ci-pipeline.svg)
 
 ---
 
-## Jobs
+## The jobs
 
 ![Which jobs run for a change](assets/ci-path-filters.svg)
 
-| Job | Runs when this changed | Commands | What is really checked |
-|---|---|---|---|
-| Basic repository checks | always | file checks, `git ls-files`, `docker compose config` | `README.md`, `.gitignore`, `infra/.env.example` exist · **no `.env` file committed** (only `.env.example`) · the compose file is valid |
-| List changed folders | always | `git diff` of the PR or the push | decides which jobs below run |
-| Backend | `backend/` | `npm ci`, `prisma generate`, `npm run build`, `npm test --if-present`, eslint | it compiles. No test script yet; lint is shown but **not blocking** |
-| Frontend | `frontend/` | `npm ci`, `npm run lint`, `npm run build` | lint and production build |
-| Chat service | `chat-service/` | `npm ci`, `npm run build`, `npm test --if-present` | it compiles. No test script yet |
-| Game service | `gamesvc/` | `go build`, `go vet`, `go test ./...` | it compiles, `vet` finds no suspicious code. No Go test file yet |
-| Blockchain | `blockchain/` | `npm ci`, `npm run typecheck`, `npm test` | **16 contract tests** on a local in-memory chain |
-| Blockchain service | `blockchain-service/` | `npm ci`, `npm run typecheck`, `npm test`, `npm run build` | **82 unit tests** (message validation, API, retries, nonce, receipts) |
-| Docker stack | `backend/`, `frontend/`, `chat-service/`, `gamesvc/`, `infra/`, `blockchain-service/`, `blockchain/deployments/` | see below | the whole site starts and answers through nginx |
-| **CI result** | always, after all the others | reads their results | fails if any job **failed or was cancelled**. A job skipped because its folder did not change counts as passed |
+| Job | Runs when this changes | What it really checks |
+|---|---|---|
+| Basic repository checks | always | `README.md`, `.gitignore` and `infra/.env.example` exist, no `.env` file is committed, the compose file is valid |
+| List changed folders | always | looks at what changed and decides which jobs below run |
+| Backend | `backend/` | it compiles. There's no test script yet, and lint runs but doesn't block |
+| Frontend | `frontend/` | lint and the production build |
+| Chat service | `chat-service/` | it compiles. No test script yet |
+| Game service | `gamesvc/` | it compiles and `go vet` is happy. No Go tests yet |
+| Blockchain | `blockchain/` | type checks and the 16 contract tests, on a chain that only exists in memory |
+| Blockchain service | `blockchain-service/` | type checks, the 82 unit tests and the build |
+| Docker stack | `backend/`, `frontend/`, `chat-service/`, `gamesvc/`, `blockchain-service/`, `infra/` or `blockchain/deployments/` | the whole site starts and answers through nginx |
+| CI result | always, at the end | fails if any job failed or was cancelled. A job that was skipped because nothing changed in its folder counts as passed |
 
-Node versions come from the `.nvmrc` files, Go from `gamesvc/go.mod`: the CI uses the same versions as the Dockerfiles.
+The CI uses the same versions as our Dockerfiles: Node from the `.nvmrc` files, Go from `gamesvc/go.mod`.
 
 ---
 
-## The Docker stack job
+## The Docker stack test
 
-1. `make -C .. infra/.env` — the same rule as on a fresh clone: copies `infra/.env.example` and fills the secrets with random values.
-2. `docker compose up -d --build --wait --wait-timeout 300` — builds every image and waits until every container is healthy (5 min max).
-3. `./smoke-test.sh` — the checks below.
-4. On failure only: `docker compose logs` of every container, to read the error in the job output.
-5. Always: `docker compose down -v`.
+It goes like this:
 
-### Smoke test — `infra/smoke-test.sh [base_url]`
+1. `make -C .. infra/.env` creates the config file with random secrets, exactly like on a fresh clone.
+2. `docker compose up -d --build --wait --wait-timeout 300` builds every image and waits until every container is healthy, for up to 5 minutes.
+3. `./smoke-test.sh` runs the checks below.
+4. If something failed, it prints the logs of every container so you can see why.
+5. In every case, `docker compose down -v` cleans up.
 
-18 checks, all **through nginx**, like a browser. Run it locally after `make`:
+### The smoke test
 
-![Smoke test map](assets/smoke-test-map.svg)
+`infra/smoke-test.sh` makes 18 requests to the running site, all through nginx, the same way a browser would. You can run it on your machine too:
 
 ```bash
 make && ./infra/smoke-test.sh
 ```
 
-| Area | Checks |
-|---|---|
-| nginx | frontend `/` (200), plain HTTP redirected to HTTPS (301), game page reload served by React (200), missing avatar (404) |
-| Internal routes | `/api/internal/...` blocked (404), also in upper case (404) |
-| backend | `/api/auth/me` without session (204), protected route without session (401) |
-| backend + PostgreSQL | register (201) → login (200) → profile with the session cookie (200) |
-| gamesvc | `/game/health` (200) |
-| chat-service | Socket.IO polling (200), WebSocket upgrade (101) |
-| blockchain-service | `/blockchain/health` (200), tournament list (200), malformed URL (400), service still up after it (200) |
+![Smoke test map](assets/smoke-test-map.svg)
 
-On macOS, the system bash is 3.2: the script builds its JSON bodies outside `$(...)` so that bash's brace expansion does not cut them.
+| Part | What it checks |
+|---|---|
+| nginx | the home page (200), `http://` redirected to `https://` (301), reloading a game page (200, served by React), a missing avatar (404) |
+| Internal routes | `/api/internal/...` blocked (404), also in upper case (404) |
+| backend | `/api/auth/me` without being logged in (204), a protected route without being logged in (401) |
+| backend and database | register (201), login (200), then the profile with the login cookie (200) |
+| gamesvc | `/game/health` (200) |
+| chat-service | Socket.IO polling (200) and the WebSocket upgrade (101) |
+| blockchain-service | `/blockchain/health` (200), the tournament list (200), a broken URL (400), and the service is still up after it (200) |
+
+On macOS, the system bash is version 3.2, which breaks the JSON bodies of the register and login requests. Run the script with a recent bash (`brew install bash`, then `/opt/homebrew/bin/bash infra/smoke-test.sh`).
 
 ---
 
 ## Good to know
 
-- **No secret in the CI.** The workflow only has `contents: read`. The blockchain tests use a local chain, the stack uses random test secrets: nothing ever touches Fuji or the wallet.
-- **A new push on a PR cancels the run still in progress** for that PR. On `develop` and `main`, every merge keeps its own run, so no merged commit stays unchecked.
-- **Re-run a failed job:** *Actions → the run → Re-run failed jobs* (useful when `npm ci` or Docker Hub had a network hiccup).
-- **Reproduce a job locally:** run its commands from the table above in the service folder, with the Node version from `.nvmrc`.
+- The CI has no secrets. It can only read the code. The blockchain tests use a local chain and the stack test uses random secrets, so the CI never touches Fuji or our wallet.
+- If you push again on a pull request, the run that was still going is cancelled. On `develop` and `main`, each merge keeps its own run, so no merged commit goes unchecked.
+- If a job failed because of the network (`npm ci` or Docker Hub having a bad moment), open the run and click "Re-run failed jobs".
+- To reproduce a job on your machine, run its commands in the service's folder, with the Node version from its `.nvmrc`.
 
----
-
-*Related: [[Infrastructure]] · [[Blockchain]]*
+*See also: [[Infrastructure]], [[Blockchain]]*

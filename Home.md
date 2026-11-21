@@ -1,10 +1,10 @@
-# ft_transcendence — wiki
+# ft_transcendence wiki
 
-## Architecture and modules
-- [[Infrastructure]] — Docker stack, nginx, secrets, volumes, troubleshooting
-- [[CI]] — GitHub Actions jobs, Docker stack test, smoke test
-- [[Tournament results, from the final to the chain|Tournament-Results]] — gamesvc → backend route → `Tournament` table → Redis signal
-- [[Blockchain]] — tournament scores on Avalanche Fuji: contract, service, API, evaluation demo
+## How the project works
+- [[Infrastructure]]: the Docker stack, nginx, secrets, data, and what to do when something breaks
+- [[CI]]: what GitHub checks on every pull request
+- [[Tournament results, from the final to the chain|Tournament-Results]]: how a tournament result travels from the game to the database and Redis
+- [[Blockchain]]: how results are stored on Avalanche, and the demo for the evaluation
 - [[Qu'est-ce que Redis ?|Redis]]
 - [[DATABASE]]
 - [[Frontend]]

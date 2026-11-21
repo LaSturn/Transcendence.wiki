@@ -1,7 +1,5 @@
 # Infra architecture (moved)
 
-This page described the first version of the stack (5 containers, a placeholder `index.html`, no blockchain). It is out of date.
+This page described the very first version of the stack, with 5 containers, a placeholder `index.html` and no blockchain. It's out of date now.
 
-➡️ **Current documentation: [[Infrastructure]]** — the 7 containers, nginx routing, secrets, volumes, security, CI, how to prove the microservices live, glossary.
-
-➡️ Blockchain module: [[Blockchain]].
+The current documentation is on [[Infrastructure]]. For the blockchain module, see [[Blockchain]].

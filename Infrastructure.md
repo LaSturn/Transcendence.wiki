@@ -1,102 +1,102 @@
 # Infrastructure
 
-*Owner: sedto (P1 — Infra / Docker / Blockchain). Source of truth: `infra/`, `Makefile`.*
+*Maintained by sedto. The code lives in `infra/` and the `Makefile`.*
 
-## TL;DR
+## In short
 
-- **One command:** `make` builds every image, generates the secrets and starts the whole site on **https://localhost:8443**.
-- **One door in:** nginx is the only container with a published port. It serves the React build and forwards each path prefix to one service.
-- **7 containers** on one private Docker network: nginx, backend, gamesvc, chat-service, blockchain-service, PostgreSQL, Redis.
-- **Two volumes keep data:** `pgdata` (database) and `avatars_data` (uploaded avatars). Redis is in memory on purpose.
-- **Every pull request** is built, started and smoke-tested by the CI before merging → [[CI]].
+You start the whole project with one command: `make`. It builds the images, creates the secrets the first time, and starts 7 containers. The site is then on https://localhost:8443.
+
+nginx is the only way in. The other containers (backend, gamesvc, chat-service, blockchain-service, PostgreSQL, Redis) sit on a private Docker network and can't be reached from your machine directly.
+
+Two Docker volumes keep data between restarts: the database and the uploaded avatars. Redis is kept in memory on purpose.
 
 ![Infrastructure architecture](assets/infra-architecture.svg)
 
 ---
 
-## Quick start
+## Getting started
 
 ```bash
-make            # build and start everything (same as "make all" / "make prod")
+make
 open https://localhost:8443
 ```
 
-The certificate is self-signed: accept the browser warning once.
+The certificate is self-signed, so your browser will warn you the first time. Accept it once and you're good.
 
 | Command | What it does |
 |---|---|
-| `make` / `make all` / `make prod` | Create `infra/.env` if missing, build the images, start the stack |
-| `make infra-up` | Same, explicit name |
-| `make dev` | Start the existing containers without rebuilding, then the Vite dev server on http://localhost:5173 |
-| `make logs` | Follow the logs of every container |
-| `make infra-down` / `make clean` | Stop and remove the containers. **Data is kept** |
-| `make fclean` | Also delete the volumes (database, avatars) and the images |
-| `make re` | `fclean` then `all`: a brand-new stack with an empty database |
-| `make check` | Frontend lint + build, chat-service build |
+| `make` (or `make all`, `make prod`) | Creates `infra/.env` if it doesn't exist, builds the images, starts everything |
+| `make dev` | Starts the existing containers without rebuilding, then the Vite dev server on http://localhost:5173 |
+| `make logs` | Shows the logs of every container, live |
+| `make clean` (or `make infra-down`) | Stops and removes the containers. Your data stays |
+| `make fclean` | Same, but also deletes the database, the avatars and the built images |
+| `make re` | `fclean` then `make`: a fresh stack with an empty database |
+| `make check` | Lints and builds the frontend, builds chat-service |
 
 ---
 
-## Containers
+## The containers
 
-| Service | Image / build | Internal port | Role | Healthy when |
-|---|---|---|---|---|
-| **nginx** | `infra/nginx` (nginx 1.30, builds the frontend) | 443 → host **8443** | TLS, static React app, reverse proxy | (started after the others are healthy) |
-| **backend** | `backend/` (NestJS, Node 24) | 3000 | REST API, auth, users, friends, tournaments, Prisma | the API answers (after the migrations) |
-| **gamesvc** | `gamesvc/` (Go 1.26) | 8080 | Pong server, matchmaking, tournament orchestration (WebSocket) | `/game/health` answers 200 |
-| **chat-service** | `chat-service/` (Socket.IO, Node 24) | 3100 | Private chat and website presence | Socket.IO answers |
-| **blockchain-service** | `blockchain-service/` (Node 24, ethers) | 3200 | Writes tournament results on Avalanche Fuji, serves them back | `/blockchain/health` answers |
-| **db** | official `postgres` image (17.x) | 5432 | PostgreSQL, owned by the backend only | `pg_isready` |
-| **redis** | official `redis` image (7.4.x) | 6379 | Online status, `tournament_events` channel | `redis-cli ping` |
+| Service | Built from | Port inside Docker | What it does |
+|---|---|---|---|
+| nginx | `infra/nginx` (also builds the React app) | 443, published as 8443 | HTTPS, serves the frontend, forwards requests |
+| backend | `backend/` (NestJS) | 3000 | REST API: accounts, users, friends, tournaments |
+| gamesvc | `gamesvc/` (Go) | 8080 | Pong server, matchmaking, tournaments (WebSocket) |
+| chat-service | `chat-service/` (Socket.IO) | 3100 | Private chat and who's online |
+| blockchain-service | `blockchain-service/` | 3200 | Writes tournament results on Avalanche, serves them back |
+| db | official `postgres` 17 image | 5432 | The database. Only the backend talks to it |
+| redis | official `redis` 7.4 image | 6379 | Online status and the tournament signal |
 
-Only nginx has a `ports:` entry. Every other service is reachable **only from the Docker network**, so only through nginx.
-
-### Startup order
+Each one has a healthcheck, a small command Docker runs to know the service is really ready and not just started. The startup order relies on it:
 
 ![Startup order](assets/startup-order.svg)
 
-Every service has `restart: unless-stopped`: it comes back after a crash, but not after a manual `stop`.
+nginx waits for the backend, gamesvc and chat to be healthy. It doesn't wait for blockchain-service to be healthy, only started: the site works fine without it.
+
+If a container crashes, Docker restarts it (`restart: unless-stopped`). If you stop it yourself, it stays stopped.
 
 ---
 
-## Routing (nginx)
+## How requests are routed
 
-| Path | Goes to | Notes |
+Everything goes through nginx. It decides where a request goes from the start of its URL:
+
+| URL | Goes to | Good to know |
 |---|---|---|
-| `/`, `/assets/` | static React build | any unknown path returns `index.html` (SPA routing) |
-| `/api/` | backend | prefix removed: `/api/auth/me` → `/auth/me` |
-| `/api/internal/*` | **404** | blocked, case-insensitive. Internal routes are for gamesvc only |
-| `/uploads/` | `avatars_data` volume (read-only) | a missing avatar is a real 404, not the SPA page |
-| `/game/ws`, `/game/health` | gamesvc | WebSocket upgrade. Every other `/game/...` is a React page |
-| `/chat/socket.io/` | chat-service | WebSocket upgrade, path kept |
-| `/blockchain/` | blockchain-service | path kept, **10 requests/s per IP** (burst 20), then 429 |
+| `/` and `/assets/` | the React app | an unknown path gets `index.html`, so React can handle the page |
+| `/api/` | backend | nginx removes `/api`: `/api/auth/me` reaches the backend as `/auth/me` |
+| `/api/internal/...` | nowhere (404) | these routes are only for gamesvc, from inside Docker |
+| `/uploads/` | the avatars volume, read-only | a missing avatar gives a real 404 |
+| `/game/ws`, `/game/health` | gamesvc | WebSocket. Any other `/game/...` is a React page |
+| `/chat/socket.io/` | chat-service | WebSocket |
+| `/blockchain/` | blockchain-service | limited to 10 requests per second per IP, then 429 |
 
-Plain HTTP sent to the HTTPS port (`http://localhost:8443`) is redirected to HTTPS (301).
+If you type `http://` instead of `https://`, nginx redirects you.
 
-### Resilience
+nginx looks up the service names while it runs, not only at startup. So if one service is down, nginx still starts, and only that service's URLs fail (502 or 504). When the service comes back, even with a new IP, nginx finds it without a restart.
 
-- nginx resolves the service names **at runtime** (`resolve` + Docker DNS, re-checked every 10 s). It starts even if a service is missing, answers 502/504 only on that service's routes, and follows a service recreated with a new IP, without a restart.
-- Upstream zones are `1m`. nginx needs at least 8 memory pages per zone: `64k` crashed nginx at startup on machines with 16 KB pages (Asahi Linux, Raspberry Pi 5) with `zone "backend" is too small`.
+One detail that bit us: each upstream gets a small shared-memory zone, and nginx needs at least 8 memory pages for it. With `64k`, nginx crashed at startup on machines with 16 KB pages (Asahi Linux, Raspberry Pi 5). The zones are now `1m`.
 
 ---
 
-## Microservices — proving it live
+## Showing the microservices during the evaluation
 
-Each service has its own Dockerfile, build, runtime (Node, Go) and dependencies. They never call each other's code: the browser reaches them through nginx, and they talk through Redis or one internal HTTP route (gamesvc → backend). Only the backend has a database client.
+Every service has its own Dockerfile and its own dependencies, and none of them imports another one's code. They talk through nginx, through Redis, or through one internal HTTP route (gamesvc to backend). Only the backend has a database client.
 
-These commands show it during the evaluation (checked on 2026-11-21):
+These commands show it live (tested on 2026-11-21):
 
 ```bash
 C="docker compose --env-file infra/.env -f infra/docker-compose.yml"
 
-# Only nginx is reachable from the host: it is the only line with "->" (0.0.0.0:8443->443/tcp)
+# Only nginx is published: it's the only line with "->" (0.0.0.0:8443->443/tcp)
 $C ps --format '{{.Service}}  {{.Ports}}'
 
-# One service down, the rest keeps working
+# Stop the game: the rest keeps working
 $C stop gamesvc
-curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:8443/api/auth/me       # 204: backend fine
-curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:8443/blockchain/health  # 200: blockchain fine
-curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:8443/game/health        # 504: only the game is down
-$C start gamesvc                                                                    # back to 200, nginx not restarted
+curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:8443/api/auth/me       # 204, backend is fine
+curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:8443/blockchain/health  # 200, blockchain is fine
+curl -sk -o /dev/null -w '%{http_code}\n' https://localhost:8443/game/health        # 504, only the game is down
+$C start gamesvc                                                                    # back to 200, no nginx restart
 
 # Rebuild one service without touching the others
 $C up -d --build --no-deps chat-service
@@ -104,81 +104,75 @@ $C up -d --build --no-deps chat-service
 
 ---
 
-## Glossary
-
-- **TLS / HTTPS** — encryption between the browser and nginx. The certificate is self-signed, generated when the nginx image is built.
-- **TLS termination** — the point where HTTPS is decrypted: nginx. Behind it, traffic is plain HTTP, but only inside the private Docker network.
-- **Reverse proxy** — nginx receives every request and forwards it to the right service by URL prefix. The browser only ever sees `https://localhost:8443`.
-- **Healthcheck** — a command Docker runs inside a container to know when it is really ready, not just started. The startup order relies on it.
-- **Named volume** — storage managed by Docker that survives container recreation (`pgdata`, `avatars_data`).
-- **Pub/sub** — Redis publish/subscribe: a message goes to whoever is subscribed **at that moment**, and is not stored.
-
----
-
 ## Secrets and configuration
 
 ![Secrets and configuration](assets/secrets-config.svg)
 
-`make` creates `infra/.env` from `infra/.env.example` **once** and fills the two secrets with 64 random hex characters. It never overwrites an existing `infra/.env`.
+The first time you run `make`, it copies `infra/.env.example` to `infra/.env` and fills `JWT_SECRET` and `INTERNAL_SECRET` with random values. After that it never touches the file again, so your secrets and your wallet key stay.
 
-| Variable | Used by | Notes |
+| Variable | Used by | What it's for |
 |---|---|---|
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | db, backend | the backend gets `DATABASE_URL` built from them |
-| `JWT_SECRET` | backend, gamesvc, chat-service | signs the session cookie. **Required**: compose refuses to start if it is empty |
-| `INTERNAL_SECRET` | backend, gamesvc | header `X-Internal-Secret` on `/internal/...`. **Required** |
-| `WALLET_PRIVATE_KEY` | blockchain-service | empty = read-only. Only the wallet owner sets it |
-| `CONTRACT_ADDRESS`, `CHAIN_ID`, `CONTRACT_START_BLOCK`, `RPC_URL` | blockchain-service | development only: point at a test contract. Empty = official contract |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | db, backend | the database login. The backend gets a `DATABASE_URL` built from them |
+| `JWT_SECRET` | backend, gamesvc, chat-service | signs the login cookie. Required: compose won't start without it |
+| `INTERNAL_SECRET` | backend, gamesvc | protects the internal routes. Required too |
+| `WALLET_PRIVATE_KEY` | blockchain-service | empty means read-only. Only the wallet owner sets it |
+| `CONTRACT_ADDRESS`, `CHAIN_ID`, `CONTRACT_START_BLOCK`, `RPC_URL` | blockchain-service | only for development, to use a test contract. Leave empty for the real one |
 
-- `infra/.env` is gitignored, and the CI fails if any `.env` file is committed.
-- To set a secret by hand: `openssl rand -hex 32`.
+`infra/.env` is ignored by git, and the CI fails if someone commits a `.env` file. If you need a new secret by hand: `openssl rand -hex 32`.
 
 ---
 
-## Data
+## Where the data lives
 
 ![What each make command keeps](assets/data-lifecycle.svg)
 
-| Volume | Mounted in | Content | Survives `make clean` | Survives `make fclean` |
-|---|---|---|---|---|
-| `pgdata` | db | every table (users, friendships, tournaments, migrations) | ✅ | ❌ |
-| `avatars_data` | backend (rw `/app/uploads`), nginx (ro `/uploads/`) | uploaded avatars | ✅ | ❌ |
+- `pgdata` holds the whole database: users, friendships, tournaments and the migrations.
+- `avatars_data` holds the uploaded avatars. The backend writes to it, nginx reads from it to serve `/uploads/`.
+- Redis has no volume. We decided that online status and tournament signals should start fresh every time.
 
-Redis has **no persistence** (team decision): online status and pub/sub messages are meant to reset with the container.
+`make clean` keeps both volumes. `make fclean` and `make re` delete them, so you get an empty database. `infra/.env` is never deleted by `make`.
 
 ---
 
 ## Security
 
-| Measure | Where |
-|---|---|
-| HTTPS only, HTTP → HTTPS redirect | nginx |
-| `server_tokens off`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` | nginx |
-| Internal routes unreachable from outside | nginx `location ~* ^/api/+internal` → 404 |
-| Upload size limit (3 MB) | nginx `client_max_body_size` |
-| Rate limit on the public blockchain API | nginx `limit_req` |
-| Application services never run as root | `USER node` (chat, blockchain), `USER nobody` (gamesvc); the backend fixes the volume owner, then drops to `node` |
-| Pinned image and dependency versions, patched regularly | Dockerfiles, `package-lock.json`, `go.mod` |
-| Secrets generated, never committed | `make`, CI check |
+- HTTPS only. Plain HTTP is redirected.
+- nginx hides its version and sends a few safety headers (`nosniff`, `X-Frame-Options`).
+- The internal routes are blocked from outside, in any letter case.
+- Uploads are limited to 3 MB.
+- The public blockchain API is rate-limited.
+- No application service runs as root. The backend starts as root only to fix the owner of the avatars folder, then switches to the `node` user.
+- Image and dependency versions are pinned, and we update them when a vulnerability comes out.
+- Secrets are generated by `make` and never committed.
 
 ---
 
 ## CI
 
-Every push and pull request builds, starts and smoke-tests the stack: see **[[CI]]**.
+Every push and pull request builds the stack, starts it and runs a smoke test. Everything is on the [[CI]] page.
 
 ---
 
-## Troubleshooting
+## When something goes wrong
 
-| Symptom | Cause | Fix |
+| What you see | Why | What to do |
 |---|---|---|
-| `JWT_SECRET is empty, run make…` | `infra/.env` exists with an empty secret | set it with `openssl rand -hex 32` (deleting the file also loses `WALLET_PRIVATE_KEY`) |
-| nginx restarts with `zone "backend" is too small` | old config with 64k zones on a 16 KB-page kernel | pull `develop` (zones are 1m) |
-| `502` / `504` on one prefix only | that service is stopped or unhealthy | `make logs`, then `docker compose … up -d <service>` |
-| `429` on `/blockchain/` | more than 10 requests/s from one IP | wait one second |
-| Smoke test fails on register/login on macOS | macOS bash 3.2 brace expansion (fixed in the script) | update `infra/smoke-test.sh` |
-| `make` hangs, containers stay `Created` | Docker Desktop VM crashed | Docker Desktop → Troubleshoot → Restart (not "Clean / Purge data") |
+| `JWT_SECRET is empty, run make…` | `infra/.env` exists but a secret is empty | fill it with `openssl rand -hex 32`. Don't delete the file: you'd lose your wallet key too |
+| nginx keeps restarting with `zone "backend" is too small` | an old config on a machine with 16 KB pages | pull `develop`, the zones are now `1m` |
+| 502 or 504 on one part of the site only | that service is stopped or unhealthy | check `make logs`, then `docker compose … up -d <service>` |
+| 429 on `/blockchain/` | more than 10 requests per second from your IP | wait a second |
+| Smoke test fails on register and login, on macOS | macOS ships bash 3.2, which mangles the JSON bodies | run it with a recent bash (`brew install bash`, then `/opt/homebrew/bin/bash infra/smoke-test.sh`) |
+| `make` hangs and containers stay `Created` | the Docker Desktop VM crashed | Docker Desktop, Troubleshoot, Restart. Not "Clean / Purge data" |
 
 ---
 
-*Related: [[CI]] · [[Tournament-Results]] · [[Blockchain]] · [[Redis]] · [[DATABASE]]*
+## A few words
+
+- **TLS / HTTPS**: the encryption between your browser and nginx.
+- **Reverse proxy**: a server that receives every request and passes it to the right service. nginx does that here.
+- **TLS termination**: the place where HTTPS is decrypted, nginx. Behind it, traffic is plain HTTP, but only inside the private Docker network.
+- **Healthcheck**: a command Docker runs to know if a container is really ready.
+- **Volume**: storage managed by Docker that survives when a container is recreated.
+- **Pub/sub**: a Redis feature to send a message to whoever is listening right now. Nothing is stored.
+
+*See also: [[CI]], [[Tournament-Results]], [[Blockchain]], [[Redis]], [[DATABASE]]*

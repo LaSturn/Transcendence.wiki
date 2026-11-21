@@ -1,54 +1,61 @@
-# Tournament results — from the final to the chain
+# Tournament results, from the final to the chain
 
-*Owner: sedto (P1). Covers the path of a result across 4 services: gamesvc → backend → Redis → blockchain-service. Code: `backend/src/tournaments/`, `backend/src/redis/`, `backend/src/guards/internal.guard.ts`, `backend/prisma/schema.prisma`, `gamesvc/internalapi/`, `blockchain-service/src/`.*
+*Maintained by sedto. This page follows one result through four services: gamesvc, the backend, Redis and blockchain-service. The code is in `backend/src/tournaments/`, `backend/src/redis/`, `backend/src/guards/internal.guard.ts`, `backend/prisma/schema.prisma`, `gamesvc/internalapi/` and `blockchain-service/src/`.*
 
-## TL;DR
+## In short
 
-- **gamesvc** runs the tournament. It asks the backend to **create** the tournament row, then sends the **final's result**, or a **cancel** if a player fails the ready check.
-- **backend** owns the `Tournament` table. Its internal route checks the result, saves it (`FINISHED`), then sends **one signal** on Redis.
-- **Redis pub/sub** delivers that signal once to whoever listens **right now**: blockchain-service. Nothing is stored in Redis.
-- **blockchain-service** validates the signal and writes the result on Avalanche Fuji → see [[Blockchain]].
+gamesvc runs the tournament itself. It asks the backend to create the tournament when 4 players are found, and later sends the result of the final. If a player doesn't confirm they're ready, it asks the backend to cancel instead.
+
+The backend owns the `Tournament` table. It checks the result, saves it, and then sends a single signal through Redis.
+
+Redis passes that signal to whoever is listening at that moment, which is blockchain-service. It doesn't keep a copy.
+
+blockchain-service checks the signal and writes the result on the chain. That part is on the [[Blockchain]] page.
 
 ![From a finished tournament to the blockchain](assets/tournament-to-blockchain.svg)
 
 ---
 
-## 1. gamesvc talks to the backend (internal routes)
+## 1. gamesvc talks to the backend
 
-gamesvc (Go, `internalapi/backendClient.go`) calls three backend routes, with the shared secret in the `X-Internal-Secret` header and a 5 s timeout:
+gamesvc calls three backend routes. They're internal: they only work from inside Docker, and they need the shared secret in the `X-Internal-Secret` header. gamesvc waits at most 5 seconds for an answer.
 
-| When | Call | Backend answer |
+| When | Call | What the backend does |
 |---|---|---|
-| 4 players found in the tournament queue | `POST /internal/tournaments` | `201 { "id": "<uuid>" }`: the row is created, `IN_PROGRESS` |
-| a player fails the ready check | `POST /internal/tournaments/:id/cancel` | `200`, row → `CANCELLED` |
-| the final is over | `POST /internal/tournaments/:id/finish` with `{ player1: {id, score}, player2: {id, score} }` | `200`, row → `FINISHED`, then the Redis signal |
+| 4 players are found | `POST /internal/tournaments` | creates the row (`IN_PROGRESS`) and answers `201 { "id": "<uuid>" }` |
+| a player fails the ready check | `POST /internal/tournaments/:id/cancel` | marks it `CANCELLED`, answers 200 |
+| the final is over | `POST /internal/tournaments/:id/finish` with `{ player1: {id, score}, player2: {id, score} }` | marks it `FINISHED`, sends the Redis signal, answers 200 |
 
-If creating the row fails, gamesvc puts the 4 players back in the queue: a tournament never starts without its row.
+If creating the tournament fails, gamesvc puts the 4 players back in the queue. A tournament never starts without its row in the database.
 
-These routes live on the Docker network only. From outside, nginx answers **404** on anything under `/api/internal` (case-insensitive).
+From outside, nginx answers 404 on anything under `/api/internal`, whatever the letter case.
 
 ---
 
-## 2. The `finish` route — every check, in order
+## 2. What the `finish` route checks
 
 ![POST /internal/tournaments/:id/finish](assets/finish-route.svg)
 
-| # | Check | Where | Refused with |
-|---|---|---|---|
-| 1 | `X-Internal-Secret` equals `INTERNAL_SECRET` (constant-time comparison) | `InternalGuard` | **401** Invalid internal secret |
-| 2 | `:id` is a UUID | `ParseUUIDPipe` | **400** uuid is expected |
-| 3 | body: `player1` and `player2`, each `{ id: int ≥ 1, score: int ≥ 0 }`, no other field | DTOs + global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`) | **400** with the field at fault |
-| 4 | the tournament exists | `TournamentsService` | **404** Tournament doesn't exist |
-| 5 | it is still `IN_PROGRESS` | `TournamentsService` | **409** Tournament is finished / cancelled |
-| 6 | two different players, no tie | `TournamentsService` | **400** Wrong id or result |
-| 7 | both users exist | `TournamentsService` | **400** Wrong player id |
+The checks run in this order, and the first one that fails stops everything:
 
-Then, in this order:
+| | Check | If it fails |
+|---|---|---|
+| 1 | the `X-Internal-Secret` header matches `INTERNAL_SECRET` | 401 Invalid internal secret |
+| 2 | `:id` is a UUID | 400 uuid is expected |
+| 3 | the body has `player1` and `player2`, each with a whole number `id` of at least 1 and a whole number `score` of at least 0, and nothing else | 400, with the field that's wrong |
+| 4 | the tournament exists | 404 Tournament doesn't exist |
+| 5 | it's still in progress | 409 Tournament is finished, or is cancelled |
+| 6 | two different players, and no tie | 400 Wrong id or result |
+| 7 | both players exist | 400 Wrong player id |
 
-1. **UPDATE** the row: `status = FINISHED`, both players, both scores, `winnerId` (higher score), `finishedAt = now`.
-2. **PUBLISH** the signal on Redis (section 4). If Redis fails, the error is **logged only**: the result is already saved, and gamesvc still gets **200**.
+If everything is fine, the backend:
 
-Every refusal above was checked on the running stack on 2026-11-21.
+1. updates the row: `FINISHED`, both players, both scores, the winner (the higher score) and the time;
+2. sends the signal on Redis (section 4).
+
+If Redis fails at that point, the backend only logs it. The result is already saved, and gamesvc still gets its 200.
+
+We tried every one of these refusals on the running stack on 2026-11-21, and each answered as described.
 
 ---
 
@@ -69,31 +76,36 @@ model Tournament {
   winnerId   Int?
   createdAt  DateTime         @default(now())
   finishedAt DateTime?
-  // player1, player2, winner → User (3 relations)
+  // player1, player2 and winner are links to User
 }
 ```
 
-- **Only the final is stored**: the 2 finalists, their scores, the winner. Earlier matches are not kept.
-- Player columns are empty (`NULL`) until the tournament is finished: the row is created before the final is known.
-- The **UUID** is also the tournament's id on the blockchain. It never repeats, even after a database reset, so it can never collide with a result already on-chain.
-- Migrations: `20261105101806_add_tournament`, `20261112162406_add_tournament_cancelled`.
+We only store the final: the two finalists, their scores and the winner. The earlier matches aren't kept.
 
-| Call | On `IN_PROGRESS` | On `FINISHED` | On `CANCELLED` |
+The player columns stay empty until the tournament is finished, because the row is created before anyone knows who will reach the final.
+
+The UUID is also the tournament's id on the chain. It never repeats, so a reset database can't produce an id that's already on the chain.
+
+What each call does depending on the current status:
+
+| Call | When `IN_PROGRESS` | When `FINISHED` | When `CANCELLED` |
 |---|---|---|---|
-| `finish` | → `FINISHED` + signal | **409** | **409** |
-| `cancel` | → `CANCELLED` | **409** | **200**, nothing changes |
+| `finish` | becomes `FINISHED` and sends the signal | 409 | 409 |
+| `cancel` | becomes `CANCELLED` | 409 | 200, nothing changes |
+
+The table was added in the migrations `20261105101806_add_tournament` and `20261112162406_add_tournament_cancelled`.
 
 ---
 
-## 4. The Redis signal — channel `tournament_events`
+## 4. The Redis signal
 
 ![Redis pub/sub: one signal, no storage](assets/redis-pubsub.svg)
 
-The backend and blockchain-service never call each other: they only share a Redis channel.
+The backend and blockchain-service never call each other. They only share a Redis channel called `tournament_events`.
 
-**How pub/sub works:** `PUBLISH` hands the message to every client subscribed to the channel **at that moment**, once each, then forgets it. There is no queue and no history. That is different from the other Redis use in the project, the set `site_online_users` (online status), which is real stored data.
+This uses Redis pub/sub. When the backend publishes a message, Redis hands it once to every client listening on the channel at that moment, and then forgets it. There's no queue and no history. Our other use of Redis is different: the set `site_online_users`, which holds who's online, is real stored data.
 
-The message (`RedisService.publishTournamentFinished`):
+The message looks like this:
 
 ```json
 { "type": "tournament_finished",
@@ -102,58 +114,55 @@ The message (`RedisService.publishTournamentFinished`):
   "player_2": { "id": 2, "username": "bob",   "score": 1 } }
 ```
 
-The backend adds the **usernames** from the `User` table: the contract stores the name at match time, so the record stays readable on the block explorer even if the user renames.
+The backend adds the usernames from the `User` table, because the contract stores the name each player had when they played.
 
-| | |
+A few things worth knowing:
+
+- The backend publishes after saving to the database. So a result is always in PostgreSQL first.
+- If Redis is down when the backend publishes, the backend logs `Could not publish the tournament result`. The tournament stays `FINISHED`.
+- If Redis goes down, blockchain-service reconnects and listens again on its own. It logs the outage once.
+- If blockchain-service is down when the message is sent, the message is lost. See the known limits on the [[Blockchain]] page.
+
+When blockchain-service receives a message, it checks it again:
+
+| The message | What happens |
 |---|---|
-| Publisher | backend, **after** the database update: a result is always in PostgreSQL first |
-| Subscriber | blockchain-service (`src/subscriber.ts`), channel from `TOURNAMENT_CHANNEL` (default `tournament_events`) |
-| Redis down when publishing | the backend logs `Could not publish the tournament result`; the row stays `FINISHED` |
-| Redis down on the subscriber side | the client reconnects and subscribes again on its own; the outage is logged once |
-| blockchain-service down when publishing | **the signal is lost** (see Known limits on [[Blockchain]]) |
+| has a `type` other than `tournament_finished` | ignored without a word, the channel may carry other events one day |
+| isn't JSON, has no `type`, or its `tournament_id` isn't a UUID | rejected and logged as `message rejected (<reason>)` |
+| has a player whose `id` isn't a positive whole number, whose `username` is empty or longer than 32 characters, or whose `score` doesn't fit the contract | rejected, the contract couldn't store it |
+| has the same player twice, or a tie | rejected, the contract would refuse it anyway |
+| is fine | logged as `tournament <id> finished: alice 3 - 1 bob` and queued for writing |
 
-What blockchain-service does with each message (`src/message.ts`, `src/handler.ts`):
-
-| Message | Result |
-|---|---|
-| `type` other than `tournament_finished` | ignored silently: the channel can carry other events |
-| not JSON, no `type`, `tournament_id` not a UUID | rejected, logged as `message rejected (<reason>)` |
-| player: `id` not a positive integer, `username` empty or longer than 32 characters, `score` not an integer between 0 and 2³²−1 | rejected (the contract types could not store it) |
-| same player twice, or a tie | rejected (the contract would revert anyway) |
-| valid | logged as `tournament <id> finished: alice 3 - 1 bob`, then queued for writing → [[Blockchain]] |
-
-The backend already refuses ties and duplicate players; blockchain-service checks again because **anything** on the Docker network can publish on Redis.
+The backend already refuses ties and duplicate players, so why check again? Because anything inside the Docker network can publish on Redis, not just the backend.
 
 ---
 
-## 5. Try it by hand
+## 5. Trying it yourself
 
 ```bash
 C="docker compose --env-file infra/.env -f infra/docker-compose.yml"
 
-# Is blockchain-service listening? (1 = yes, 0 = a message now would be lost)
+# Is blockchain-service listening? 1 means yes, 0 means a message now would be lost
 $C exec redis redis-cli PUBSUB NUMSUB tournament_events
 
-# Watch the signals live in a second terminal
+# Watch the signals live, in a second terminal
 $C exec redis redis-cli SUBSCRIBE tournament_events
 
-# The table
+# The last tournaments in the database
 $C exec db psql -U transcendence -d transcendence \
   -c 'select id, status, "player1Id", score1, score2, "player2Id", "winnerId", "finishedAt" from "Tournament" order by "createdAt" desc limit 5'
 
-# Follow a result through blockchain-service
+# Follow what blockchain-service does with a result
 $C logs -f blockchain-service
 ```
 
-To send a signal without playing a tournament (**only with blockchain-service pointed at a test contract**):
+You can also send a signal by hand, without playing a tournament. Only do this when blockchain-service points at the test contract:
 
 ```bash
 $C exec redis redis-cli PUBLISH tournament_events \
   '{"type":"tournament_finished","tournament_id":"<uuid>","player_1":{"id":1,"username":"alice","score":3},"player_2":{"id":2,"username":"bob","score":1}}'
 ```
 
-`redis-cli` answers with the number of subscribers that received it.
+`redis-cli` answers with the number of listeners that got it.
 
----
-
-*Related: [[Blockchain]] · [[Infrastructure]] · [[Redis]] · [[DATABASE]]*
+*See also: [[Blockchain]], [[Infrastructure]], [[Redis]], [[DATABASE]]*

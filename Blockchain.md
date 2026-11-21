@@ -1,21 +1,24 @@
-# Blockchain — tournament scores on Avalanche
+# Blockchain
 
-*Owner: sedto (P1). Module: **Blockchain — store tournament scores** (Major, 2 pts). Source of truth: `blockchain/` (contract) and `blockchain-service/` (writer + read API).*
+*Maintained by sedto. Module: store tournament scores on a blockchain (major, 2 points). The code lives in `blockchain/` (the smart contract) and `blockchain-service/` (the service that writes and reads it).*
 
-## TL;DR
+## In short
 
-- When a tournament final ends, its result is **written on the Avalanche Fuji testnet** by the `TournamentScores` smart contract. Once written it can never be changed or deleted.
-- The backend publishes the result on Redis, **blockchain-service** writes it with the project wallet, and the site shows it with a link to the transaction on Snowtrace.
-- The contract only accepts writes from its owner wallet, refuses a second write for the same tournament, refuses ties.
-- Without the wallet key, the service runs **read-only**: everything works, nothing is written. That is the default for everyone but the wallet owner.
+When a tournament ends, we write the result of the final on the Avalanche Fuji test network. Once it's there, nobody can change it or delete it, not even us. Anyone can check it on a block explorer.
+
+The flow is simple. The backend saves the result and sends a signal through Redis. blockchain-service picks it up and writes the result with the project's wallet. The tournament page then shows the result with a link to the transaction on Snowtrace.
+
+The contract only accepts results from our wallet, never twice for the same tournament, and never a tie.
+
+Without the wallet's private key, blockchain-service runs in read-only mode: everything works, but nothing gets written. That's what everyone gets by default. Only the wallet owner adds the key.
 
 | | |
 |---|---|
-| Network | Avalanche **Fuji C-Chain** testnet, chain id **43113** (EVM, no real money) |
-| Official contract | [`0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24`](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
-| Owner (only writer) | `0x5Aef8CeC19Ee54a08dDFa281bBd2ac3E98d5E9B9` |
-| Verified source | [Sourcify — exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
-| Test contract (same owner) | `0x9C52A4A20906492C7934b72eA912AA8514e22014` — for every write test |
+| Network | Avalanche Fuji (test network, chain id 43113, no real money) |
+| Our contract | [`0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24`](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
+| The only wallet allowed to write | `0x5Aef8CeC19Ee54a08dDFa281bBd2ac3E98d5E9B9` |
+| Source code check | [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
+| Test contract, same wallet | `0x9C52A4A20906492C7934b72eA912AA8514e22014`, for every test that writes |
 
 ![From a finished tournament to the blockchain](assets/tournament-to-blockchain.svg)
 
@@ -23,13 +26,15 @@
 
 ## Why a blockchain, and why Fuji
 
-The module asks for tournament scores that are **public, permanent and verifiable**: anyone can read them on a block explorer, and not even the team can rewrite them. Avalanche's C-Chain is EVM-compatible, so the contract is plain Solidity and the tooling is the standard one (Hardhat, ethers). Fuji is its public testnet: same behaviour as mainnet, free test AVAX from a faucet.
+The subject wants tournament scores that are public, permanent and verifiable. A blockchain gives exactly that.
+
+We picked Avalanche because its main chain works like Ethereum. The contract is plain Solidity and we use the usual tools (Hardhat to build and test, ethers to talk to it). Fuji is Avalanche's test network: it behaves like the real one, and the test AVAX you pay fees with is free.
 
 ---
 
-## The contract — `blockchain/contracts/TournamentScores.sol`
+## The contract
 
-Solidity 0.8.28, optimizer on. One write per tournament: the **final**, with both players.
+The file is `blockchain/contracts/TournamentScores.sol` (Solidity 0.8.28). It stores one result per tournament: the final, with both players.
 
 ![TournamentScores contract](assets/contract-storage.svg)
 
@@ -48,67 +53,70 @@ event TournamentResultRecorded(uint256 indexed tournamentId, uint64 indexed winn
                                Player player1, Player player2, uint64 recordedAt);
 ```
 
+Before writing anything, `recordResult` checks a few rules. If one fails, the whole transaction is cancelled with an error:
+
 | Rule | Error |
 |---|---|
-| Only the owner (the deployer) can write | `NotOwner()` |
-| A tournament is written once, never overwritten | `AlreadyRecorded(id)` |
-| Both players need a name and an id > 0 | `EmptyPlayerName()`, `InvalidPlayerId()` |
-| Two different players | `SamePlayer(id)` |
-| No tie: a final always has a winner | `TieNotAllowed()` |
-| Reading an unknown tournament | `ResultNotFound(id)` |
+| only the wallet that deployed the contract can write | `NotOwner()` |
+| a tournament can be written only once | `AlreadyRecorded(id)` |
+| each player needs a name and an id above 0 | `EmptyPlayerName()`, `InvalidPlayerId()` |
+| the two players must be different | `SamePlayer(id)` |
+| no tie, a final always has a winner | `TieNotAllowed()` |
 
-**Tournament id:** the backend's tournament UUID, stored as a `uint256` (128 bits fit easily). A UUID never repeats, so a reset database can never collide with a tournament already on-chain.
+Reading a tournament that isn't there gives `ResultNotFound(id)`.
+
+We use the backend's tournament UUID as the id on the chain. A UUID never repeats, so even if we reset the database, a new tournament can't collide with one that's already on the chain.
+
+We store the player's username as it was at match time. If someone renames themselves later, the record still shows the name they played with.
 
 ---
 
-## How a result gets on-chain
+## How a result gets on the chain
 
-> The backend side (the `finish` route, the `Tournament` table, the Redis signal) is detailed in **[[Tournament results, from the final to the chain|Tournament-Results]]**.
+The backend part (the route gamesvc calls, the `Tournament` table and the Redis signal) has its own page: [[Tournament results, from the final to the chain|Tournament-Results]].
 
-1. **gamesvc** ends the final and calls the backend: `POST /internal/tournaments/:id/finish` (secret header, unreachable from outside).
-2. **backend** checks the result (no tie, two existing players), stores it in PostgreSQL (`FINISHED`), then publishes on Redis:
+1. gamesvc finishes the final and sends the result to the backend.
+2. The backend checks it, saves it in PostgreSQL, then publishes a message on the Redis channel `tournament_events`:
    ```json
    { "type": "tournament_finished", "tournament_id": "<uuid>",
      "player_1": { "id": 1, "username": "alice", "score": 3 },
      "player_2": { "id": 2, "username": "bob",   "score": 1 } }
    ```
-3. **blockchain-service** (subscribed to `tournament_events`) validates the message and puts it in its **write queue**: one transaction at a time, never two in parallel.
-4. It skips the tournament if `isRecorded` is already true, otherwise sends `recordResult` signed with the owner wallet, then waits for the receipt.
-5. The **frontend** polls `GET /blockchain/tournaments/<uuid>`: **202** while the transaction is on its way, then **200** with the result and the Snowtrace links.
+3. blockchain-service listens to that channel. It checks the message and puts it in a queue. It sends one transaction at a time, never two together, because a wallet's transactions have to go out in order.
+4. It asks the contract whether the tournament is already recorded. If not, it calls `recordResult` signed with our wallet, then waits until the transaction is in a block.
+5. Meanwhile the tournament page keeps asking for the result. It gets 202 ("on its way") and then 200 with the result and the Snowtrace link.
 
-### What makes the write path safe
+### When things go wrong
 
 ![Writing one result](assets/blockchain-write-path.svg)
 
-| Situation | What happens |
-|---|---|
-| Fuji RPC slow, down or rate-limiting (429/503) | retried: **7 attempts over ~90 s** (2, 4, 8, 16, 30, 30 s) |
-| Transaction sent but not mined yet | the next attempt waits for **the same** transaction: no double send |
-| Transaction dropped by the network | its nonce is freed and reused: later writes are not blocked |
-| Same message received twice | `isRecorded` → "already recorded, skipped", no transaction |
-| Recorded by another transaction in between | `AlreadyRecorded` → treated as already recorded |
-| Contract revert, wallet without funds | not retried (it would fail the same way), logged as `NOT recorded` |
-| `RPC_URL` answers for another chain than the contract's | the service **stops at startup** with a clear message |
-| `docker compose stop` during a write | it finishes the writes in progress (up to 25 s) before exiting |
-| A malformed URL on the read API | 400, the service keeps running |
+The public Fuji server we talk to isn't always reliable. Here's how the service copes:
+
+- **The server is slow, down or refuses us (429, 503).** The service tries again, up to 7 times over about a minute and a half, waiting a bit longer each time (2, 4, 8, 16, 30, 30 seconds).
+- **The transaction is sent but not in a block yet.** The next attempt waits for that same transaction instead of sending a second one.
+- **The network drops the transaction.** The service forgets it and reuses its slot (the nonce). Otherwise every later transaction would be stuck behind it.
+- **The same message arrives twice.** The contract says it's already recorded, so the service skips it and sends nothing.
+- **The contract refuses the result, or the wallet has no funds left.** Trying again wouldn't help, so the service doesn't. It logs `NOT recorded` and shows the error in `/blockchain/health`.
+- **`RPC_URL` points to the wrong network.** The service refuses to start and says why.
+- **Someone runs `docker compose stop` in the middle of a write.** The service finishes what it's writing (up to 25 seconds) before it stops.
 
 ---
 
-## Read API (through nginx)
+## Reading the results
 
-All `GET`, rate-limited by nginx to 10 requests/s per IP.
+Everything goes through nginx, with a limit of 10 requests per second per IP.
 
 ![Reading a result](assets/blockchain-read-api.svg)
 
 | Route | Answer |
 |---|---|
-| `/blockchain/tournaments/<uuid>` | **200** result · **202** being written · **404** not recorded · **400** not a UUID · **502** chain unreachable |
-| `/blockchain/tournaments` | **200** `{ total, count, tournaments }`, most recent first, 10 per page |
+| `/blockchain/tournaments/<uuid>` | 200 with the result, 202 while it's being written, 404 if it isn't recorded, 400 if it's not a UUID, 502 if the chain can't be reached |
+| `/blockchain/tournaments` | 200 with `{ total, count, tournaments }`, newest first, 10 per page |
 | `/blockchain/tournaments?player=<user id>` | only that player's tournaments |
 | `/blockchain/tournaments?limit=<1-50>&offset=<n>` | another page |
-| `/blockchain/health` | mode (`read-only` / `read-write`), chain id, contract, wallet, Redis, pending writes, last failure |
+| `/blockchain/health` | the mode (read-only or read-write), the network, the contract, the wallet, Redis, writes waiting, the last failure |
 
-A recorded tournament:
+A recorded tournament looks like this:
 
 ```json
 {
@@ -123,77 +131,78 @@ A recorded tournament:
 }
 ```
 
-**Frontend:** the tournament page asks every 2 s and treats 202 and 404 as "not yet" (the signal may not have reached the service). On `develop` it gives up after 15 tries (~30 s) and shows a Retry button, while a write can be retried for ~90 s: PR #250 raises it to 45 tries (~90 s).
+The result always comes straight from the contract. The service then looks for the matching transaction in the chain's history, so it can give you the Snowtrace link. If it can't find it, `transaction` is `null`, but you still get the result.
 
-The result always comes from the contract itself. The transaction is looked up in the chain's history and cached; if it cannot be found, `transaction` is `null` but the result is still returned.
+On the tournament page, the frontend asks every 2 seconds. It treats 202 and 404 the same way, as "not yet", because the signal may not have reached the service. On `develop` it gives up after 15 tries (about 30 seconds) and shows a Retry button. But a write can take up to about 90 seconds when Fuji is struggling, so PR #250 raises the limit to 45 tries.
 
 ---
 
-## Configuration (`infra/.env`)
+## Configuration
 
-| Variable | Default | Meaning |
+These go in `infra/.env`:
+
+| Variable | If left empty | What it's for |
 |---|---|---|
-| `WALLET_PRIVATE_KEY` | empty → **read-only** | owner wallet key. Never committed, never logged |
-| `CONTRACT_ADDRESS` | official contract (`blockchain/deployments/fuji.json`) | a test contract |
-| `CHAIN_ID` | from the deployment file | **required** with `CONTRACT_ADDRESS` (43113 Fuji, 31337 local) |
-| `CONTRACT_START_BLOCK` | deployment block | with `CONTRACT_ADDRESS`: its deployment block |
-| `RPC_URL` | public Fuji RPC | another endpoint |
+| `WALLET_PRIVATE_KEY` | read-only mode | the wallet's private key. Never committed, never printed in the logs |
+| `CONTRACT_ADDRESS` | our contract (from `blockchain/deployments/fuji.json`) | use another contract, e.g. the test one |
+| `CHAIN_ID` | taken from the same file | needed when you set `CONTRACT_ADDRESS` (43113 for Fuji, 31337 for a local chain) |
+| `CONTRACT_START_BLOCK` | the deployment block | with `CONTRACT_ADDRESS`: the block where that contract was deployed |
+| `RPC_URL` | the public Fuji server | use another server |
 
-> **Never write tests on the official contract.** Every write there is permanent. Point the service at the test contract instead:
+> **Never test on our real contract.** Everything written there stays forever. To test, point the service at the test contract:
 > `CONTRACT_ADDRESS=0x9C52A4A20906492C7934b72eA912AA8514e22014`, `CHAIN_ID=43113`, `CONTRACT_START_BLOCK=59408544`.
 
 ---
 
 ## Tests
 
-| Suite | Command | What it covers |
+| What | Command | What it checks |
 |---|---|---|
-| Contract (16) | `cd blockchain && npx hardhat test` | owner check, every validation error, no overwrite, events, listing |
-| blockchain-service unit tests | `cd blockchain-service && npm test` | message validation, routing, API, retries, nonce handling, receipt polling, transaction lookup |
-| End to end on a local chain | `cd blockchain-service && npm run test:integration` | Redis + local Hardhat node + real service: publish → written → served by the API; clean stop during a write |
-| Stack smoke test | `./infra/smoke-test.sh` | `/blockchain/health`, the list, a malformed URL through nginx |
-| CI | every pull request | contract tests + service tests + the stack |
+| The contract (16 tests) | `cd blockchain && npx hardhat test` | who can write, every rule above, no overwriting, the event, the listing |
+| blockchain-service (82 tests) | `cd blockchain-service && npm test` | message checks, the API, retries, nonces, waiting for blocks, finding transactions |
+| End to end, on a local chain | `cd blockchain-service && npm run test:integration` | real Redis, a local chain and the real service: publish, write, read back through the API, and a clean stop in the middle of a write |
+| The whole stack | `./infra/smoke-test.sh` | `/blockchain/health`, the list, and a broken URL, through nginx |
 
-**Last real-wallet test (2026-11-21, test contract):** a tournament finished through the backend's internal route was written by blockchain-service with the owner wallet ([transaction](https://testnet.snowtrace.io/tx/0x8825955c88261dcb9650eb1b105243e7643c193c595e89f89bc6f07c9c391c23), block 61424144). The API answered 202, then 200 after ~9 s. Republishing the same message gave "already recorded, skipped", with no second transaction.
+The CI runs the contract tests and the service tests when their folder changes, and the whole stack when any service changes. See [[CI]].
+
+Last test with the real wallet (2026-11-21, on the test contract): we finished a tournament through the backend, and blockchain-service wrote it ([the transaction](https://testnet.snowtrace.io/tx/0x8825955c88261dcb9650eb1b105243e7643c193c595e89f89bc6f07c9c391c23), block 61424144). The API answered 202, then 200 about 9 seconds later. We sent the same message again: the service skipped it and sent nothing.
 
 ---
 
-## Evaluation demo
+## Demo for the evaluation
 
-Goal: show a tournament played in the app ending up on Fuji and on the site.
+The goal is to show a tournament played in the app ending up on Fuji and on the site.
 
-1. **Before:** fresh stack (`make re`), `WALLET_PRIVATE_KEY` set in `infra/.env` for the official contract. Check `https://localhost:8443/blockchain/health` → `"mode": "read-write"`, `chainId` 43113, the official contract.
-2. Open the official contract on [Snowtrace](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24): note the number of transactions.
+1. Before you start: run `make re`, with `WALLET_PRIVATE_KEY` set in `infra/.env`. Open https://localhost:8443/blockchain/health and check you see `"mode": "read-write"`, chain id 43113 and our contract.
+2. Open [our contract on Snowtrace](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) and note how many transactions it has.
 3. Play a 4-player tournament to the end.
-4. On the tournament page: "pending", then the result with its **Snowtrace transaction link**.
-5. Open the link: the transaction is from the owner wallet to the contract, method `recordResult`. Refresh the contract page: one more transaction.
-6. Show that it cannot be changed: the contract has no update or delete function, and a second `recordResult` for the same id reverts with `AlreadyRecorded`.
-7. Show the source is the one deployed: [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24).
+4. On the tournament page you see "pending" for a few seconds, then the result with a link to Snowtrace.
+5. Open the link. The transaction goes from our wallet to the contract and calls `recordResult`. Refresh the contract page: there's one more transaction.
+6. Show that it can't be changed: the contract has no function to edit or delete a result, and writing the same tournament again fails with `AlreadyRecorded`.
+7. Show that the code on the chain is ours: [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24).
 
 ---
 
-## Deploying a contract
+## Deploying a new contract
 
 ```bash
 cd blockchain
-cp .env.example .env            # set WALLET_PRIVATE_KEY (gitignored) — or: npx hardhat keystore set WALLET_PRIVATE_KEY
+cp .env.example .env            # put WALLET_PRIVATE_KEY in it (the file is ignored by git)
+                                # or, encrypted: npx hardhat keystore set WALLET_PRIVATE_KEY
 npm run deploy:fuji             # deploys, writes deployments/fuji.json and the ABI
 npx hardhat verify sourcify --network fuji <address>
 ```
 
-Hardhat refuses to send if the RPC answers for another chain than 43113, and the script stops before sending if the wallet has no funds. **Redeploying creates a new, empty contract** and replaces `deployments/fuji.json`: only do it on purpose. Test AVAX: [Fuji faucet](https://build.avax.network/console/primary-network/faucet).
+Hardhat won't send anything if the server isn't on Fuji, and the script stops before sending if the wallet is empty. You can get free test AVAX from the [Fuji faucet](https://build.avax.network/console/primary-network/faucet).
+
+Be careful: deploying again creates a brand-new, empty contract and replaces `deployments/fuji.json`. Only do it on purpose.
 
 ---
 
 ## Known limits
 
-| Limit | Impact | Possible fix |
-|---|---|---|
-| Redis pub/sub keeps nothing | a result published while blockchain-service is down, or that fails 7 times, stays in PostgreSQL but never reaches the chain | at startup, ask the backend for `FINISHED` tournaments and replay them (`isRecorded` makes it safe) |
-| Read-only by default | without the key, results are logged, not written | set `WALLET_PRIVATE_KEY` on the machine used for the demo |
-| One test tournament on the official contract (`tdbwtu_1` vs `tdbwtu_3`, 2026-11-18) | cannot be removed | redeploy a fresh official contract before the evaluation, if wanted |
-| Public Fuji RPC rate limit | cold list requests are slower | the service caches results and transactions |
+- **A result can get lost.** Redis doesn't keep messages. If blockchain-service is down when a tournament ends, or if all 7 tries fail, the result stays in PostgreSQL but never reaches the chain. A fix would be for the service to ask the backend for finished tournaments when it starts and replay them. That's safe because the contract refuses duplicates.
+- **Read-only by default.** Without the key, results are only logged. The machine used for the demo needs `WALLET_PRIVATE_KEY`.
+- **The public Fuji server limits us.** The first time the list is loaded it can be slow. The service caches results and transactions to keep it fast after that.
 
----
-
-*Related: [[Infrastructure]] · [[Redis]] · repo READMEs: `blockchain/README.md`, `blockchain-service/README.md`*
+*See also: [[Tournament-Results]], [[Infrastructure]], [[Redis]], and the READMEs in `blockchain/` and `blockchain-service/`.*
