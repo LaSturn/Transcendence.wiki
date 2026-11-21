@@ -1,6 +1,6 @@
 # Infrastructure
 
-*Owner: sedto (P1 — Infra / Docker / Blockchain). Source of truth: `infra/`, `Makefile`, `.github/workflows/ci.yml`.*
+*Owner: sedto (P1 — Infra / Docker / Blockchain). Source of truth: `infra/`, `Makefile`.*
 
 ## TL;DR
 
@@ -8,7 +8,7 @@
 - **One door in:** nginx is the only container with a published port. It serves the React build and forwards each path prefix to one service.
 - **7 containers** on one private Docker network: nginx, backend, gamesvc, chat-service, blockchain-service, PostgreSQL, Redis.
 - **Two volumes keep data:** `pgdata` (database) and `avatars_data` (uploaded avatars). Redis is in memory on purpose.
-- **Every pull request** is built, started and smoke-tested by the CI before it can be merged.
+- **Every pull request** is built, started and smoke-tested by the CI before merging → [[CI]].
 
 ![Infrastructure architecture](assets/infra-architecture.svg)
 
@@ -158,30 +158,9 @@ Redis has **no persistence** (team decision): online status and pub/sub messages
 
 ---
 
-## CI (GitHub Actions)
+## CI
 
-Every push and pull request runs `.github/workflows/ci.yml`. Jobs only run for the folders that changed, and **CI result** is the single required check.
-
-![CI pipeline](assets/ci-pipeline.svg)
-
-| Job | Runs when | What it checks |
-|---|---|---|
-| Basic repository checks | always | required files, no committed `.env`, valid compose file |
-| Backend | `backend/` | build, tests, lint (lint not blocking) |
-| Frontend | `frontend/` | lint, build |
-| Chat service | `chat-service/` | build, tests |
-| Game service | `gamesvc/` | build, vet, tests |
-| Blockchain | `blockchain/` | typecheck, 16 contract tests |
-| Blockchain service | `blockchain-service/` | typecheck, unit tests, build |
-| Docker stack | any service, `infra/`, deployments | `make infra/.env`, builds and starts the 7 containers, runs `infra/smoke-test.sh` |
-
-### Smoke test
-
-`infra/smoke-test.sh [base_url]` checks the running stack **through nginx only**, like a browser: 18 checks covering the frontend, every service's route, the WebSocket upgrades, the blocked internal routes, register → login → profile (nginx → backend → PostgreSQL), and the blockchain API (including a malformed URL that used to crash the service).
-
-```bash
-make && ./infra/smoke-test.sh
-```
+Every push and pull request builds, starts and smoke-tests the stack: see **[[CI]]**.
 
 ---
 
@@ -198,4 +177,4 @@ make && ./infra/smoke-test.sh
 
 ---
 
-*Related: [[Blockchain]] · [[Redis]] · [[DATABASE]]*
+*Related: [[CI]] · [[Tournament-Results]] · [[Blockchain]] · [[Redis]] · [[DATABASE]]*

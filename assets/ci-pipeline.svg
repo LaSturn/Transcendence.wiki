@@ -151,8 +151,8 @@
   <!-- Final Box: CI result (green, bold) -->
   <rect x="1008" y="260" width="176" height="188" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
   <text x="1096" y="294" text-anchor="middle" font-size="14px" font-weight="700" font-family="Helvetica, Arial, sans-serif">CI result</text>
-  <text x="1096" y="316" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">the only required</text>
-  <text x="1096" y="333" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">check</text>
+  <text x="1096" y="316" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">the single check to</text>
+  <text x="1096" y="333" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">require before merging</text>
   <line x1="1028" y1="350" x2="1164" y2="350" stroke="#86efac" stroke-width="1.3"/>
   <text x="1096" y="372" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif" fill="#166534">a job skipped because</text>
   <text x="1096" y="388" text-anchor="middle" class="caption" font-family="Helvetica, Arial, sans-serif" fill="#166534">its folder did not</text>
