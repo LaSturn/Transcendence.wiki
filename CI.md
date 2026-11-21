@@ -23,7 +23,7 @@ At the end, one check called **CI result** sums up all the others. That's the on
 | Job | Runs when this changes | What it really checks |
 |---|---|---|
 | Basic repository checks | always | `README.md`, `.gitignore` and `infra/.env.example` exist, no `.env` file is committed, the compose file is valid |
-| List changed folders | always | looks at what changed and decides which jobs below run |
+| Detect changed services | always | looks at what changed and decides which jobs below run |
 | Backend | `backend/` | it compiles. There's no test script yet, and lint runs but doesn't block |
 | Frontend | `frontend/` | lint and the production build |
 | Chat service | `chat-service/` | it compiles. No test script yet |
@@ -42,14 +42,14 @@ The CI uses the same versions as our Dockerfiles: Node from the `.nvmrc` files, 
 It goes like this:
 
 1. `make -C .. infra/.env` creates the config file with random secrets, exactly like on a fresh clone.
-2. `docker compose up -d --build --wait --wait-timeout 300` builds every image and waits until every container is healthy, for up to 5 minutes.
+2. `docker compose up -d --build --wait --wait-timeout 300` builds every image and waits until every container is healthy (nginx has no healthcheck, so for it, running is enough), for up to 5 minutes.
 3. `./smoke-test.sh` runs the checks below.
 4. If something failed, it prints the logs of every container so you can see why.
 5. In every case, `docker compose down -v` cleans up.
 
 ### The smoke test
 
-`infra/smoke-test.sh` makes 18 requests to the running site, all through nginx, the same way a browser would. You can run it on your machine too:
+`infra/smoke-test.sh` runs 18 checks against the running site, all through nginx, the same way a browser would. You can run it on your machine too:
 
 ```bash
 make && ./infra/smoke-test.sh
@@ -76,6 +76,6 @@ On macOS, the system bash is version 3.2, which breaks the JSON bodies of the re
 - The CI has no secrets. It can only read the code. The blockchain tests use a local chain and the stack test uses random secrets, so the CI never touches Fuji or our wallet.
 - If you push again on a pull request, the run that was still going is cancelled. On `develop` and `main`, each merge keeps its own run, so no merged commit goes unchecked.
 - If a job failed because of the network (`npm ci` or Docker Hub having a bad moment), open the run and click "Re-run failed jobs".
-- To reproduce a job on your machine, run its commands in the service's folder, with the Node version from its `.nvmrc`.
+- To reproduce a job on your machine, run its commands in the service's folder. Node comes from that folder's `.nvmrc` if it has one (chat-service, blockchain-service), otherwise from the one at the root. Go comes from `gamesvc/go.mod`.
 
 *See also: [[Infrastructure]], [[Blockchain]]*

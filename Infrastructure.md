@@ -47,7 +47,7 @@ The certificate is self-signed, so your browser will warn you the first time. Ac
 | db | official `postgres` 17 image | 5432 | The database. Only the backend talks to it |
 | redis | official `redis` 7.4 image | 6379 | Online status and the tournament signal |
 
-Each one has a healthcheck, a small command Docker runs to know the service is really ready and not just started. The startup order relies on it:
+Every container except nginx has a healthcheck, a small command Docker runs to know the service is really ready and not just started. The startup order relies on it:
 
 ![Startup order](assets/startup-order.svg)
 
@@ -69,9 +69,9 @@ Everything goes through nginx. It decides where a request goes from the start of
 | `/uploads/` | the avatars volume, read-only | a missing avatar gives a real 404 |
 | `/game/ws`, `/game/health` | gamesvc | WebSocket. Any other `/game/...` is a React page |
 | `/chat/socket.io/` | chat-service | WebSocket |
-| `/blockchain/` | blockchain-service | limited to 10 requests per second per IP, then 429 |
+| `/blockchain/` | blockchain-service | limited to 10 requests per second per IP (a burst of 20 is tolerated), then 429 |
 
-If you type `http://` instead of `https://`, nginx redirects you.
+If you open `http://localhost:8443` instead of `https://`, nginx redirects you (301). Nothing listens on port 80.
 
 nginx looks up the service names while it runs, not only at startup. So if one service is down, nginx still starts, and only that service's URLs fail (502 or 504). When the service comes back, even with a new IP, nginx finds it without a restart.
 
@@ -81,7 +81,7 @@ One detail that bit us: each upstream gets a small shared-memory zone, and nginx
 
 ## Showing the microservices during the evaluation
 
-Every service has its own Dockerfile and its own dependencies, and none of them imports another one's code. They talk through nginx, through Redis, or through one internal HTTP route (gamesvc to backend). Only the backend has a database client.
+Every service has its own Dockerfile and its own dependencies, and none of them imports another one's code. They talk through nginx, through Redis, or over HTTP inside Docker: gamesvc calls the backend's three internal tournament routes, and chat-service asks the backend whether two users are friends. Only the backend has a database client.
 
 These commands show it live (tested on 2026-11-21):
 
@@ -139,7 +139,7 @@ The first time you run `make`, it copies `infra/.env.example` to `infra/.env` an
 - HTTPS only. Plain HTTP is redirected.
 - nginx hides its version and sends a few safety headers (`nosniff`, `X-Frame-Options`).
 - The internal routes are blocked from outside, in any letter case.
-- Uploads are limited to 3 MB.
+- Request bodies are limited to 3 MB by nginx, and the backend only accepts PNG or JPEG avatars up to 2 MB.
 - The public blockchain API is rate-limited.
 - No application service runs as root. The backend starts as root only to fix the owner of the avatars folder, then switches to the `node` user.
 - Image and dependency versions are pinned, and we update them when a vulnerability comes out.
@@ -149,7 +149,7 @@ The first time you run `make`, it copies `infra/.env.example` to `infra/.env` an
 
 ## CI
 
-Every push and pull request builds the stack, starts it and runs a smoke test. Everything is on the [[CI]] page.
+Every pull request to `develop` or `main`, and every merge on them, runs the CI. When a service or `infra/` changes, it builds the stack, starts it and runs a smoke test. Everything is on the [[CI]] page.
 
 ---
 
@@ -160,7 +160,7 @@ Every push and pull request builds the stack, starts it and runs a smoke test. E
 | `JWT_SECRET is empty, run make…` | `infra/.env` exists but a secret is empty | fill it with `openssl rand -hex 32`. Don't delete the file: you'd lose your wallet key too |
 | nginx keeps restarting with `zone "backend" is too small` | an old config on a machine with 16 KB pages | pull `develop`, the zones are now `1m` |
 | 502 or 504 on one part of the site only | that service is stopped or unhealthy | check `make logs`, then `docker compose … up -d <service>` |
-| 429 on `/blockchain/` | more than 10 requests per second from your IP | wait a second |
+| 429 on `/blockchain/` | more than 10 requests per second from your IP, past a burst of 20 | wait a second |
 | Smoke test fails on register and login, on macOS | macOS ships bash 3.2, which mangles the JSON bodies | run it with a recent bash (`brew install bash`, then `/opt/homebrew/bin/bash infra/smoke-test.sh`) |
 | `make` hangs and containers stay `Created` | the Docker Desktop VM crashed | Docker Desktop, Troubleshoot, Restart. Not "Clean / Purge data" |
 

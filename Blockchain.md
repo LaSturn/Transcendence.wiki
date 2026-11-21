@@ -97,14 +97,14 @@ The public Fuji server we talk to isn't always reliable. Here's how the service 
 - **The network drops the transaction.** The service forgets it and reuses its slot (the nonce). Otherwise every later transaction would be stuck behind it.
 - **The same message arrives twice.** The contract says it's already recorded, so the service skips it and sends nothing.
 - **The contract refuses the result, or the wallet has no funds left.** Trying again wouldn't help, so the service doesn't. It logs `NOT recorded` and shows the error in `/blockchain/health`.
-- **`RPC_URL` points to the wrong network.** The service refuses to start and says why.
+- **`RPC_URL` points to the wrong network.** The service stops as soon as the server answers with another chain id, and says why.
 - **Someone runs `docker compose stop` in the middle of a write.** The service finishes what it's writing (up to 25 seconds) before it stops.
 
 ---
 
 ## Reading the results
 
-Everything goes through nginx, with a limit of 10 requests per second per IP.
+Everything goes through nginx, with a limit of 10 requests per second per IP (a burst of 20 is tolerated).
 
 ![Reading a result](assets/blockchain-read-api.svg)
 
@@ -146,7 +146,7 @@ These go in `infra/.env`:
 | `WALLET_PRIVATE_KEY` | read-only mode | the wallet's private key. Never committed, never printed in the logs |
 | `CONTRACT_ADDRESS` | our contract (from `blockchain/deployments/fuji.json`) | use another contract, e.g. the test one |
 | `CHAIN_ID` | taken from the same file | needed when you set `CONTRACT_ADDRESS` (43113 for Fuji, 31337 for a local chain) |
-| `CONTRACT_START_BLOCK` | the deployment block | with `CONTRACT_ADDRESS`: the block where that contract was deployed |
+| `CONTRACT_START_BLOCK` | the deployment block, or 0 if you set `CONTRACT_ADDRESS` without it | with `CONTRACT_ADDRESS`: the block where that contract was deployed |
 | `RPC_URL` | the public Fuji server | use another server |
 
 > **Never test on our real contract.** Everything written there stays forever. To test, point the service at the test contract:
@@ -163,7 +163,7 @@ These go in `infra/.env`:
 | End to end, on a local chain | `cd blockchain-service && npm run test:integration` | real Redis, a local chain and the real service: publish, write, read back through the API, and a clean stop in the middle of a write |
 | The whole stack | `./infra/smoke-test.sh` | `/blockchain/health`, the list, and a broken URL, through nginx |
 
-The CI runs the contract tests and the service tests when their folder changes, and the whole stack when any service changes. See [[CI]].
+The CI runs the contract tests and the service tests when their folder changes, and the whole stack when a service, `infra/` or the deployed contract files change. See [[CI]].
 
 Last test with the real wallet (2026-11-21, on the test contract): we finished a tournament through the backend, and blockchain-service wrote it ([the transaction](https://testnet.snowtrace.io/tx/0x8825955c88261dcb9650eb1b105243e7643c193c595e89f89bc6f07c9c391c23), block 61424144). The API answered 202, then 200 about 9 seconds later. We sent the same message again: the service skipped it and sent nothing.
 
