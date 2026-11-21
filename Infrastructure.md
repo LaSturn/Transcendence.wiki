@@ -116,7 +116,7 @@ The first time you run `make`, it copies `infra/.env.example` to `infra/.env` an
 | `JWT_SECRET` | backend, gamesvc, chat-service | signs the login cookie. Required: compose won't start without it |
 | `INTERNAL_SECRET` | backend, gamesvc | protects the internal routes. Required too |
 | `WALLET_PRIVATE_KEY` | blockchain-service | empty means read-only. Only the wallet owner sets it |
-| `CONTRACT_ADDRESS`, `CHAIN_ID`, `CONTRACT_START_BLOCK`, `RPC_URL` | blockchain-service | only for development, to use a test contract. Leave empty for the real one |
+| `CONTRACT_ADDRESS`, `CHAIN_ID`, `CONTRACT_START_BLOCK`, `RPC_URL` | blockchain-service | only for development, to use another contract (e.g. on a local chain). Leave empty for ours |
 
 `infra/.env` is ignored by git, and the CI fails if someone commits a `.env` file. If you need a new secret by hand: `openssl rand -hex 32`.
 

@@ -156,7 +156,7 @@ $C exec db psql -U transcendence -d transcendence \
 $C logs -f blockchain-service
 ```
 
-You can also send a signal by hand, without playing a tournament. Only do this when blockchain-service points at the test contract:
+You can also send a signal by hand, without playing a tournament. Careful: if `WALLET_PRIVATE_KEY` is set, this writes a real result on our contract, forever. Without the key, the service only logs it:
 
 ```bash
 $C exec redis redis-cli PUBLISH tournament_events \

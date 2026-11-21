@@ -15,10 +15,9 @@ Without the wallet's private key, blockchain-service runs in read-only mode: eve
 | | |
 |---|---|
 | Network | Avalanche Fuji (test network, chain id 43113, no real money) |
-| Our contract | [`0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24`](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
+| Our contract | [`0x9C52A4A20906492C7934b72eA912AA8514e22014`](https://testnet.snowtrace.io/address/0x9C52A4A20906492C7934b72eA912AA8514e22014) |
 | The only wallet allowed to write | `0x5Aef8CeC19Ee54a08dDFa281bBd2ac3E98d5E9B9` |
-| Source code check | [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
-| Test contract, same wallet | [`0x9C52A4A20906492C7934b72eA912AA8514e22014`](https://testnet.snowtrace.io/address/0x9C52A4A20906492C7934b72eA912AA8514e22014), for every test that writes. Same code, also [verified on Sourcify](https://sourcify.dev/server/repo-ui/43113/0x9C52A4A20906492C7934b72eA912AA8514e22014) |
+| Source code check | [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0x9C52A4A20906492C7934b72eA912AA8514e22014) |
 
 ![From a finished tournament to the blockchain](assets/tournament-to-blockchain.svg)
 
@@ -127,7 +126,7 @@ A recorded tournament looks like this:
   "winner":  { "id": 1, "username": "alice", "score": 3 },
   "recordedAt": "2026-11-21T12:00:00.000Z",
   "transaction": { "hash": "0x…", "blockNumber": 61424144, "url": "https://testnet.snowtrace.io/tx/0x…" },
-  "contract": { "address": "0xBfb7…eB24", "url": "https://testnet.snowtrace.io/address/0xBfb7…eB24" }
+  "contract": { "address": "0x9C52…2014", "url": "https://testnet.snowtrace.io/address/0x9C52…2014" }
 }
 ```
 
@@ -144,13 +143,12 @@ These go in `infra/.env`:
 | Variable | If left empty | What it's for |
 |---|---|---|
 | `WALLET_PRIVATE_KEY` | read-only mode | the wallet's private key. Never committed, never printed in the logs |
-| `CONTRACT_ADDRESS` | our contract (from `blockchain/deployments/fuji.json`) | use another contract, e.g. the test one |
+| `CONTRACT_ADDRESS` | our contract (from `blockchain/deployments/fuji.json`) | use another contract, e.g. one on a local chain |
 | `CHAIN_ID` | taken from the same file | needed when you set `CONTRACT_ADDRESS` (43113 for Fuji, 31337 for a local chain) |
 | `CONTRACT_START_BLOCK` | the deployment block, or 0 if you set `CONTRACT_ADDRESS` without it | with `CONTRACT_ADDRESS`: the block where that contract was deployed |
 | `RPC_URL` | the public Fuji server | use another server |
 
-> **Never test on our real contract.** Everything written there stays forever. To test, point the service at the test contract:
-> `CONTRACT_ADDRESS=0x9C52A4A20906492C7934b72eA912AA8514e22014`, `CHAIN_ID=43113`, `CONTRACT_START_BLOCK=59408544`.
+> **Everything written on our contract stays forever.** To try writes without leaving a trace, use a local chain: `cd blockchain-service && npm run test:integration` does it for you.
 
 ---
 
@@ -165,7 +163,7 @@ These go in `infra/.env`:
 
 The CI runs the contract tests and the service tests when their folder changes, and the whole stack when a service, `infra/` or the deployed contract files change. See [[CI]].
 
-Last test with the real wallet (2026-11-21, on the test contract): we finished a tournament through the backend, and blockchain-service wrote it ([the transaction](https://testnet.snowtrace.io/tx/0x8825955c88261dcb9650eb1b105243e7643c193c595e89f89bc6f07c9c391c23), block 61424144). The API answered 202, then 200 about 9 seconds later. We sent the same message again: the service skipped it and sent nothing.
+Last test with the real wallet (2026-11-21, on our contract): we finished a tournament through the backend, and blockchain-service wrote it ([the transaction](https://testnet.snowtrace.io/tx/0x8825955c88261dcb9650eb1b105243e7643c193c595e89f89bc6f07c9c391c23), block 61424144). The API answered 202, then 200 about 9 seconds later. We sent the same message again: the service skipped it and sent nothing.
 
 ---
 
@@ -173,21 +171,13 @@ Last test with the real wallet (2026-11-21, on the test contract): we finished a
 
 The goal is to show a tournament played in the app ending up on Fuji and on the site.
 
-The server we use for the evaluation writes on the **test contract**. It's the exact same code, deployed by the same wallet and verified on Sourcify too, so the demo works the same on both. The only difference: the test contract's list also shows the tournaments we wrote while testing (names like `smoke_…` or `e2e_…`).
-
-| | Test contract (evaluation server) | Our contract (default of the repo) |
-|---|---|---|
-| Address | `0x9C52…2014` | `0xBfb7…eB24` |
-| Snowtrace | [open](https://testnet.snowtrace.io/address/0x9C52A4A20906492C7934b72eA912AA8514e22014) | [open](https://testnet.snowtrace.io/address/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
-| Sourcify | [exact match](https://sourcify.dev/server/repo-ui/43113/0x9C52A4A20906492C7934b72eA912AA8514e22014) | [exact match](https://sourcify.dev/server/repo-ui/43113/0xBfb7AD84BFdc8F454ef18C6ae368C040d497eB24) |
-
-1. Before you start, open `/blockchain/health` on the site used for the demo. Check you see `"mode": "read-write"`, chain id 43113, and note which contract it shows. Locally, `make re` with `WALLET_PRIVATE_KEY` in `infra/.env` gives our contract.
-2. Open that contract on Snowtrace (table above) and note how many transactions it has.
+1. Before you start, open `/blockchain/health` on the site used for the demo. Check you see `"mode": "read-write"`, chain id 43113 and our contract `0x9C52…2014`. Locally, that's `make re` with `WALLET_PRIVATE_KEY` in `infra/.env`.
+2. Open [our contract on Snowtrace](https://testnet.snowtrace.io/address/0x9C52A4A20906492C7934b72eA912AA8514e22014) and note how many transactions it has.
 3. Play a 4-player tournament to the end.
 4. On the tournament page you see "pending" for a few seconds, then the result with a link to Snowtrace.
 5. Open the link. The transaction goes from our wallet to the contract and calls `recordResult`. Refresh the contract page: there's one more transaction.
 6. Show that it can't be changed: the contract has no function to edit or delete a result, and writing the same tournament again fails with `AlreadyRecorded`.
-7. Show that the code on the chain is ours: open the contract's Sourcify page (table above), it says exact match.
+7. Show that the code on the chain is ours: [Sourcify, exact match](https://sourcify.dev/server/repo-ui/43113/0x9C52A4A20906492C7934b72eA912AA8514e22014).
 ---
 
 ## Deploying a new contract
