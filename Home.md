@@ -1,8 +1,12 @@
-# Guides
-[[Lier-une-issue-à-une-pull‐request]]
+# ft_transcendence — wiki
 
-[[Guide-créer-une-issue]]
+## Architecture and modules
+- [[Infrastructure]] — Docker stack, nginx, secrets, volumes, CI, troubleshooting
+- [[Blockchain]] — tournament scores on Avalanche Fuji: contract, service, API, evaluation demo
+- [[Qu'est-ce que Redis ?|Redis]]
+- [[DATABASE]]
+- [[Frontend]]
 
-[[Qu'est-ce que Redis ?|Redis]]
-
-[[Frontend]]
+## Guides
+- [[Lier une issue à une pull request|Lier-une-issue-à-une-pull‐request]]
+- [[Guide créer une issue|Guide-créer-une-issue]]

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 704" width="1180" height="704" role="img" aria-label="Infrastructure Architecture">
+  <defs>
+    <style type="text/css">
+      text { font-family: Helvetica, Arial, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .frame-title { font-size: 13px; font-weight: 700; fill: #475569; }
+      .box-title { font-size: 13px; font-weight: 700; }
+      .box-sub { font-size: 12px; font-weight: 400; }
+      .lbl { font-size: 12px; font-weight: 400; }
+      .lbl-bold { font-size: 12px; font-weight: 700; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 1.6; }
+      .arrow-dashed { fill: none; stroke: #1d4ed8; stroke-width: 1.6; stroke-dasharray: 6,4; }
+      .arrow-purple { fill: none; stroke: #6d28d9; stroke-width: 1.6; }
+      .arrow-green { fill: none; stroke: #15803d; stroke-width: 1.6; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <!-- Opaque white background -->
+  <rect x="0" y="0" width="1180" height="704" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="590" y="30" text-anchor="middle" class="title" font-family="Helvetica, Arial, sans-serif">Infrastructure Architecture</text>
+
+  <!-- Docker network dashed frame -->
+  <rect x="238" y="48" width="756" height="590" rx="12" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="254" y="70" class="frame-title" font-family="Helvetica, Arial, sans-serif">Docker network (docker compose)</text>
+
+  <!-- Browser (outside Docker) -->
+  <rect x="14" y="218" width="78" height="56" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+  <text x="53" y="251" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">Browser</text>
+
+  <!-- Arrow: Browser -> nginx -->
+  <line x1="92" y1="246" x2="250" y2="246" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="165" y="220" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">HTTPS :8443</text>
+  <text x="165" y="236" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">(only published port)</text>
+
+  <!-- Blocked box next to nginx -->
+  <rect x="252" y="86" width="180" height="46" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="342" y="105" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">/api/internal/*</text>
+  <text x="342" y="122" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">→ 404 (blocked)</text>
+  <line x1="342" y1="132" x2="342" y2="154" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+  <!-- nginx box -->
+  <rect x="252" y="154" width="180" height="196" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+  <text x="342" y="177" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">nginx</text>
+  <text x="342" y="196" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">TLS, static frontend</text>
+  <text x="342" y="212" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(React build),</text>
+  <text x="342" y="228" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">reverse proxy</text>
+
+  <!-- React SPA note inside nginx -->
+  <rect x="266" y="252" width="152" height="68" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.1" stroke-dasharray="4,2"/>
+  <text x="342" y="278" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">"/" and "/assets/"</text>
+  <text x="342" y="302" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif">React SPA</text>
+
+  <!-- App Services (blue) -->
+  <!-- 1. blockchain-service -->
+  <rect x="606" y="88" width="190" height="54" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="701" y="111" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">blockchain-service</text>
+  <text x="701" y="129" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(Node) :3200</text>
+
+  <!-- 2. chat-service -->
+  <rect x="606" y="174" width="190" height="54" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="701" y="197" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">chat-service</text>
+  <text x="701" y="215" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(Socket.IO) :3100</text>
+
+  <!-- 3. gamesvc -->
+  <rect x="606" y="258" width="190" height="54" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="701" y="281" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">gamesvc</text>
+  <text x="701" y="299" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(Go) :8080</text>
+
+  <!-- 4. backend -->
+  <rect x="606" y="376" width="190" height="54" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="701" y="399" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">backend</text>
+  <text x="701" y="417" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(NestJS) :3000</text>
+
+  <!-- Routing arrows: nginx -> 4 app services -->
+  <!-- /blockchain/ -->
+  <path d="M 432 178 L 452 178 L 452 115 L 604 115" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="528" y="92" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">/blockchain/</text>
+  <text x="528" y="108" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">(10 req/s per IP)</text>
+
+  <!-- /chat/socket.io/ -->
+  <line x1="432" y1="201" x2="604" y2="201" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="519" y="193" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">/chat/socket.io/</text>
+
+  <!-- /game/ws, /game/health -->
+  <line x1="432" y1="285" x2="604" y2="285" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="519" y="277" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">/game/ws, /game/health</text>
+
+  <!-- /api/ -->
+  <path d="M 432 330 L 452 330 L 452 396 L 604 396" class="arrow" marker-end="url(#arr-slate)"/>
+  <text x="528" y="388" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">/api/</text>
+
+  <!-- Dashed internal arrow: gamesvc -> backend -->
+  <line x1="628" y1="312" x2="628" y2="374" class="arrow-dashed" marker-end="url(#arr-blue)"/>
+  <text x="638" y="340" text-anchor="start" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">POST /internal/tournaments</text>
+  <text x="638" y="356" text-anchor="start" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">(X-Internal-Secret)</text>
+
+  <!-- Volume: avatars_data -->
+  <rect x="256" y="458" width="172" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="342" y="480" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">avatars_data</text>
+  <text x="342" y="497" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">volume</text>
+
+  <!-- avatars_data -> nginx (read-only) -->
+  <line x1="342" y1="458" x2="342" y2="352" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="352" y="410" text-anchor="start" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">ro /uploads/</text>
+
+  <!-- backend -> avatars_data (read/write) -->
+  <path d="M 606 416 L 574 416 L 574 483 L 430 483" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="502" y="475" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">rw /app/uploads</text>
+
+  <!-- Data Layer (bottom, green) -->
+  <!-- PostgreSQL 17 (db) -->
+  <rect x="442" y="546" width="212" height="76" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="548" y="572" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">PostgreSQL 17 (db)</text>
+  <rect x="504" y="584" width="88" height="24" rx="12" fill="#bbf7d0" stroke="#15803d" stroke-width="1.2"/>
+  <text x="548" y="600" text-anchor="middle" class="lbl-bold" font-family="Helvetica, Arial, sans-serif">pgdata</text>
+
+  <!-- Redis 7.4 (no persistence) -->
+  <rect x="692" y="546" width="240" height="76" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="812" y="578" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">Redis 7.4</text>
+  <text x="812" y="598" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(no persistence)</text>
+
+  <!-- backend -> PostgreSQL (Prisma) -->
+  <line x1="632" y1="430" x2="632" y2="544" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="640" y="512" text-anchor="start" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">Prisma</text>
+
+  <!-- backend -> Redis -->
+  <line x1="782" y1="430" x2="782" y2="544" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="774" y="464" text-anchor="end" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">PUBLISH</text>
+  <text x="774" y="480" text-anchor="end" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">tournament_events</text>
+
+  <!-- gamesvc -> Redis -->
+  <path d="M 796 285 L 818 285 L 818 544" class="arrow-green" marker-end="url(#arr-green)"/>
+
+  <!-- chat-service -> Redis -->
+  <path d="M 796 201 L 842 201 L 842 544" class="arrow-green" marker-end="url(#arr-green)"/>
+
+  <!-- blockchain-service -> Redis (SUBSCRIBE tournament_events) -->
+  <path d="M 776 142 L 776 156 L 866 156 L 866 544" class="arrow-green" marker-end="url(#arr-green)"/>
+  <text x="874" y="346" text-anchor="start" class="lbl-bold" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">SUBSCRIBE</text>
+  <text x="874" y="362" text-anchor="start" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">tournament_events</text>
+
+  <!-- External Blockchain (right edge, purple) -->
+  <rect x="1016" y="70" width="150" height="90" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
+  <text x="1091" y="96" text-anchor="middle" class="box-title" font-family="Helvetica, Arial, sans-serif">Avalanche Fuji</text>
+  <text x="1091" y="114" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">(testnet) —</text>
+  <text x="1091" y="132" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">TournamentScores</text>
+  <text x="1091" y="148" text-anchor="middle" class="box-sub" font-family="Helvetica, Arial, sans-serif">contract</text>
+
+  <!-- Arrow: blockchain-service -> Avalanche Fuji -->
+  <line x1="796" y1="115" x2="1014" y2="115" class="arrow-purple" marker-end="url(#arr-purple)"/>
+  <text x="896" y="105" text-anchor="middle" class="lbl" font-family="Helvetica, Arial, sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">JSON-RPC (ethers)</text>
+
+  <!-- Footer Legend -->
+  <g transform="translate(264, 662)">
+    <rect x="0" y="0" width="16" height="16" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+    <text x="24" y="13" class="lbl" font-family="Helvetica, Arial, sans-serif">entry point</text>
+
+    <rect x="128" y="0" width="16" height="16" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="152" y="13" class="lbl" font-family="Helvetica, Arial, sans-serif">services</text>
+
+    <rect x="242" y="0" width="16" height="16" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="266" y="13" class="lbl" font-family="Helvetica, Arial, sans-serif">data</text>
+
+    <rect x="334" y="0" width="16" height="16" rx="3" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="358" y="13" class="lbl" font-family="Helvetica, Arial, sans-serif">external</text>
+
+    <rect x="448" y="0" width="16" height="16" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+    <text x="472" y="13" class="lbl" font-family="Helvetica, Arial, sans-serif">blocked</text>
+  </g>
+</svg>
