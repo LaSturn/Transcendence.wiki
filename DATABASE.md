@@ -1,89 +1,118 @@
 # Database Schema
 
-This document describes the database structure owned by the **P4 block (Auth / User Management)**.
-Database: **PostgreSQL**, accessed through **Prisma**. Columns are `snake_case` in the
-database and mapped to `camelCase` on the frontend by Prisma.
+This document describes the database structure owned by the **P4 block (Auth / User Management)**, plus the `Tournament` table used by the tournament flow. Database: **PostgreSQL**, accessed through **Prisma**. Tables and columns keep the names of the Prisma schema (`backend/prisma/schema.prisma`): there is no snake_case mapping, so the tables are `"User"`, `"Friendship"` and `"Tournament"` and the columns are `passwordHash`, `avatarUrl`, `requesterId`, etc. (quote them in raw SQL).
 
-> A visual diagram of the schema is available in the same folder: `docs/assets/db_schema.png`.
+![Database schema](./assets/db_schema.svg)
 
 ## Overview
 
-Two tables belong to this block:
+Three tables:
 
-- `users` — one row per registered account.
-- `friendships` — the relationship between two users (friend request, acceptance, block).
+- `User`: one row per registered account.
+- `Friendship`: the relationship between two users (friend request, acceptance).
+- `Tournament`: one row per tournament, with the result of the final once it is over.
 
-The friends system is modelled with a single **self-referential** table: both foreign keys
-in `friendships` point back to `users.id`. A friend is not a separate entity, it is a `user`
-seen through a `friendship`.
+The friends system is a single **self-referential** table: both foreign keys in `Friendship` point back to `User.id`. A friend is not a separate entity, it is a `User` seen through a `Friendship`.
 
-## Table: `users`
+Migrations live in `backend/prisma/migrations/` and are applied at start-up.
 
-| Column           | Type      | Constraints                    | Notes                                        |
-|------------------|-----------|--------------------------------|----------------------------------------------|
-| `id`             | SERIAL    | PRIMARY KEY                    | Auto-incremented identifier.                 |
-| `username`       | VARCHAR   | UNIQUE, NOT NULL               | Public display name.                         |
-| `email`          | VARCHAR   | UNIQUE, NOT NULL               | Never exposed to the frontend.               |
-| `password_hash`  | VARCHAR   | NOT NULL                       | bcrypt hash. Never exposed to the frontend.  |
-| `avatar_url`     | VARCHAR   | NOT NULL                       | Path to the avatar file. A default is used if none is uploaded. |
-| `created_at`     | TIMESTAMP | NOT NULL, default `now()`      | Account creation time.                       |
-| `updated_at`     | TIMESTAMP | NOT NULL                       | Last profile update.                         |
+## Table: `User`
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | SERIAL | PRIMARY KEY | Auto-incremented identifier. |
+| `username` | TEXT | UNIQUE, NOT NULL | Public display name. 3 to 20 characters. Also unique without regard to case (see Design notes). |
+| `email` | TEXT | UNIQUE, NOT NULL | Stored in lower case. Only returned to its owner. |
+| `passwordHash` | TEXT | NOT NULL | bcrypt hash. Never exposed. |
+| `avatarUrl` | TEXT | NOT NULL, default `/uploads/default-avatar.png` | Path of the avatar file. |
+| `createdAt` | TIMESTAMP | NOT NULL, default `now()` | Account creation time. |
+| `updatedAt` | TIMESTAMP | NOT NULL | Last update, maintained by Prisma. |
 
 ### Reserved columns (bonus, nullable)
 
-These columns are created now but left `NULL` if the related bonus module is not implemented.
-The point is to avoid altering the table later: structural decisions are made early, additive
-features are deferred.
+Created now but left empty until the related bonus module is implemented, to avoid altering the table later.
 
-| Column           | Type      | Notes                                        |
-|------------------|-----------|----------------------------------------------|
-| `oauth_provider` | VARCHAR   | NULL. For the OAuth 2.0 module (e.g. `42`).   |
-| `oauth_id`       | VARCHAR   | NULL. Provider-side user id.                  |
-| `twofa_secret`   | VARCHAR   | NULL. For the 2FA module.                     |
-| `twofa_enabled`  | BOOLEAN   | NULL / default `false`. Whether 2FA is on.    |
+| Column | Type | Notes |
+|---|---|---|
+| `oauthProvider` | TEXT | NULL. For the OAuth 2.0 module (e.g. `42`). |
+| `oauthId` | TEXT | NULL. Provider-side user id. |
+| `twofaSecret` | TEXT | NULL. For the 2FA module. |
+| `twofaEnabled` | BOOLEAN | NOT NULL, default `false`. Whether 2FA is on. |
 
-## Table: `friendships`
+## Table: `Friendship`
 
-| Column         | Type      | Constraints                         | Notes                                           |
-|----------------|-----------|-------------------------------------|-------------------------------------------------|
-| `id`           | SERIAL    | PRIMARY KEY                         | Auto-incremented identifier.                    |
-| `requester_id` | INTEGER   | FOREIGN KEY -> `users.id`, NOT NULL | The user who sent the request.                  |
-| `addressee_id` | INTEGER   | FOREIGN KEY -> `users.id`, NOT NULL | The user who received the request.              |
-| `status`       | VARCHAR   | NOT NULL                            | One of `pending`, `accepted`, `blocked`.        |
-| `created_at`   | TIMESTAMP | NOT NULL, default `now()`           | When the relationship row was created.          |
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | SERIAL | PRIMARY KEY | Auto-incremented identifier. |
+| `requesterId` | INTEGER | FOREIGN KEY -> `User.id`, NOT NULL | The user who sent the request. |
+| `addresseeId` | INTEGER | FOREIGN KEY -> `User.id`, NOT NULL | The user who received the request. |
+| `status` | TEXT | NOT NULL | `pending` or `accepted`. A plain string, not a database enum. `blocked` is reserved and not used. |
+| `blockedBy` | INTEGER | NULL | Reserved for a block feature, not implemented. Not a foreign key. |
+| `createdAt` | TIMESTAMP | NOT NULL, default `now()` | When the row was created. |
 
-### Reserved column (optional, block feature)
+A rejected or cancelled request, and a removed friend, delete the row.
 
-| Column         | Type      | Notes                                           |
-|----------------|-----------|-------------------------------------------------|
-| `blocked_by`   | INTEGER   | FOREIGN KEY -> `users.id`, NULL. Set only when `status = 'blocked'`, to record who initiated the block. |
+## Table: `Tournament`
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | TEXT (UUID) | PRIMARY KEY, default `uuid()` | Generated by the backend when gamesvc creates the tournament. Also the tournament id on the blockchain. |
+| `status` | `TournamentStatus` | NOT NULL, default `IN_PROGRESS` | See below. |
+| `player1Id` | INTEGER | FOREIGN KEY -> `User.id`, NULL | First finalist. Set when the result is recorded. |
+| `player2Id` | INTEGER | FOREIGN KEY -> `User.id`, NULL | Second finalist. |
+| `score1` | INTEGER | NULL | Score of `player1`. |
+| `score2` | INTEGER | NULL | Score of `player2`. |
+| `winnerId` | INTEGER | FOREIGN KEY -> `User.id`, NULL | Computed by the backend from the scores (the higher score wins, ties are refused). |
+| `createdAt` | TIMESTAMP | NOT NULL, default `now()` | Creation time. |
+| `finishedAt` | TIMESTAMP | NULL | Set when the result is recorded. |
+
+`TournamentStatus`:
+
+- `IN_PROGRESS`: created, no result yet.
+- `FINISHED`: result recorded and published for the blockchain. Final, never cancelled afterwards.
+- `CANCELLED`: the ready check failed, the tournament never started. Never published.
+
+The transaction hash is **not** stored: the blockchain-service finds it on the chain from the tournament id. See [Tournament Results](Tournament-Results) for the full flow.
 
 ## Design notes
 
-- **Friendship is mutual, blocking is directional.** Because a friendship between users 42 and
-  77 can be stored as `(42, 77)` or `(77, 42)`, queries must check both directions
-  (`WHERE (requester_id, addressee_id) IN ((42,77),(77,42))`). Blocking, on the other hand, has
-  a direction, which is why `blocked_by` exists.
-- **No sensitive data leaves the backend.** `password_hash` and `email` are never included in
-  the `User` object returned to the frontend.
+- **Friendship is mutual.** A friendship between users 42 and 77 can be stored as `(42, 77)` or `(77, 42)`, so queries check both directions (`WHERE (requesterId, addresseeId) IN ((42,77),(77,42))`).
+- **One friendship per pair, enforced by the database.** A unique index on `(LEAST(requesterId, addresseeId), GREATEST(requesterId, addresseeId))` (`Friendship_pair_key`) refuses a request in the opposite direction of an existing one, even when both are sent at the same time.
+- **Usernames are unique without regard to case.** A unique index on `lower(username)` (`User_username_lower_key`) refuses `Leo` if `leo` exists. The case chosen by the user is kept for display.
+- **Emails are stored in lower case**, so `Leo@Test.com` and `leo@test.com` are the same account.
+- **The two indexes above are written by hand in a migration**: Prisma cannot express an index on an expression, so they do not appear in `schema.prisma`.
+- **No sensitive data leaves the backend.** `passwordHash` is never returned. `email` is returned only to its owner.
+- **Tournament players are nullable.** A tournament exists before its players are known. If a user is deleted, the player columns that point to him are set to `NULL`.
 
 ## Online status is NOT stored here
 
-`is_online` is deliberately **not** a column. Online status is a temporary value: it lives in
-**Redis** (a `Set`, e.g. `online_users`), written by the **Go real-time service (P3)** on socket
-connect / disconnect. The NestJS backend reads it **on demand** with `SISMEMBER online_users <id>`
-when it serves a profile or a friends list, in order to fill the `isOnline` field exposed to the
-frontend.
-
-![db_schema](./assets/db_schema.png)
+`isOnline` is deliberately **not** a column. It is a temporary value that lives in **Redis**, written by the chat-service when a user has at least one open chat socket. The NestJS backend reads it on demand (`SMISMEMBER site_online_users <id>`) when it serves a friends list, a profile or a search result. The keys and channels are described on the [Redis](Redis) page.
 
 ## User object exposed to the frontend
 
 ```ts
-type User = {
+// Own profile (register, login, /auth/me, profile updates)
+type SelfUser = {
+  id: number;
+  username: string;
+  email: string;      // only in the user's own responses
+  avatarUrl: string;
+  isOnline: true;     // the requester is online by definition
+};
+
+// Another user (GET /users/:id, search)
+type PublicUser = {
   id: number;
   username: string;
   avatarUrl: string;
-  isOnline: boolean; // read from Redis at request time, not stored in the users table
+  isOnline?: boolean; // the requester himself: true, a friend: real status, anyone else: omitted
+};
+
+// Friend (GET /friends)
+type Friend = {
+  id: number;
+  username: string;
+  avatarUrl: string;
+  isOnline: boolean;  // read from Redis, false if Redis is unreachable
 };
 ```

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 590" width="1260" height="590" role="img" aria-label="Database schema: User, Friendship, Tournament">
+  <title>Database schema: User, Friendship, Tournament</title>
+  <defs>
+    <style type="text/css">
+      text { font-family: Helvetica, Arial, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .th { font-size: 14px; font-weight: 700; }
+      .col { font-size: 12px; }
+      .typ { font-size: 11px; fill: #6b7280; }
+      .tag { font-size: 11px; font-weight: 700; fill: #1d4ed8; text-anchor: end; }
+      .nul { font-size: 11px; fill: #6b7280; text-anchor: end; }
+      .note { font-size: 12px; }
+      .note-b { font-size: 12px; font-weight: 700; }
+      .box { fill: #ffffff; stroke: #9ca3af; stroke-width: 1; }
+      .head { fill: #e0e7ff; stroke: #9ca3af; stroke-width: 1; }
+      .sep { stroke: #e5e7eb; stroke-width: 1; }
+      .fk { fill: none; stroke: #3b82f6; stroke-width: 1.5; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3b82f6"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="590" fill="#ffffff"/>
+  <text x="40" y="34" class="title">Database schema (PostgreSQL, Prisma)</text>
+
+  <!-- User: x 40..380, tags end at x=366 -->
+  <rect x="40" y="60" width="340" height="296" class="box"/>
+  <rect x="40" y="60" width="340" height="32" class="head"/>
+  <text x="54" y="81" class="th">User</text>
+  <text x="54" y="109" class="col">id</text><text x="170" y="109" class="typ">SERIAL</text><text x="366" y="109" class="tag">PK</text>
+  <text x="54" y="133" class="col">username</text><text x="170" y="133" class="typ">TEXT</text><text x="366" y="133" class="tag">UNIQUE *</text>
+  <text x="54" y="157" class="col">email</text><text x="170" y="157" class="typ">TEXT (lower case)</text><text x="366" y="157" class="tag">UNIQUE</text>
+  <text x="54" y="181" class="col">passwordHash</text><text x="170" y="181" class="typ">TEXT</text>
+  <text x="54" y="205" class="col">avatarUrl</text><text x="170" y="205" class="typ">TEXT</text><text x="366" y="205" class="nul">default</text>
+  <text x="54" y="229" class="col">createdAt</text><text x="170" y="229" class="typ">TIMESTAMP</text>
+  <text x="54" y="253" class="col">updatedAt</text><text x="170" y="253" class="typ">TIMESTAMP</text>
+  <text x="54" y="277" class="col">oauthProvider</text><text x="170" y="277" class="typ">TEXT</text><text x="366" y="277" class="nul">NULL</text>
+  <text x="54" y="301" class="col">oauthId</text><text x="170" y="301" class="typ">TEXT</text><text x="366" y="301" class="nul">NULL</text>
+  <text x="54" y="325" class="col">twofaSecret</text><text x="170" y="325" class="typ">TEXT</text><text x="366" y="325" class="nul">NULL</text>
+  <text x="54" y="349" class="col">twofaEnabled</text><text x="170" y="349" class="typ">BOOLEAN</text><text x="366" y="349" class="nul">default false</text>
+  <line x1="40" y1="116" x2="380" y2="116" class="sep"/><line x1="40" y1="140" x2="380" y2="140" class="sep"/>
+  <line x1="40" y1="164" x2="380" y2="164" class="sep"/><line x1="40" y1="188" x2="380" y2="188" class="sep"/>
+  <line x1="40" y1="212" x2="380" y2="212" class="sep"/><line x1="40" y1="236" x2="380" y2="236" class="sep"/>
+  <line x1="40" y1="260" x2="380" y2="260" class="sep"/><line x1="40" y1="284" x2="380" y2="284" class="sep"/>
+  <line x1="40" y1="308" x2="380" y2="308" class="sep"/><line x1="40" y1="332" x2="380" y2="332" class="sep"/>
+
+  <!-- Friendship: x 440..840, tags end at x=826 -->
+  <rect x="440" y="60" width="400" height="176" class="box"/>
+  <rect x="440" y="60" width="400" height="32" class="head"/>
+  <text x="454" y="81" class="th">Friendship</text>
+  <text x="454" y="109" class="col">id</text><text x="560" y="109" class="typ">SERIAL</text><text x="826" y="109" class="tag">PK</text>
+  <text x="454" y="133" class="col">requesterId</text><text x="560" y="133" class="typ">INTEGER</text><text x="826" y="133" class="tag">FK</text>
+  <text x="454" y="157" class="col">addresseeId</text><text x="560" y="157" class="typ">INTEGER</text><text x="826" y="157" class="tag">FK</text>
+  <text x="454" y="181" class="col">status</text><text x="560" y="181" class="typ">TEXT</text><text x="826" y="181" class="nul">pending | accepted</text>
+  <text x="454" y="205" class="col">blockedBy</text><text x="560" y="205" class="typ">INTEGER</text><text x="826" y="205" class="nul">NULL, unused</text>
+  <text x="454" y="229" class="col">createdAt</text><text x="560" y="229" class="typ">TIMESTAMP</text>
+  <line x1="440" y1="116" x2="840" y2="116" class="sep"/><line x1="440" y1="140" x2="840" y2="140" class="sep"/>
+  <line x1="440" y1="164" x2="840" y2="164" class="sep"/><line x1="440" y1="188" x2="840" y2="188" class="sep"/>
+  <line x1="440" y1="212" x2="840" y2="212" class="sep"/>
+
+  <!-- Tournament: x 440..840, tags end at x=826 -->
+  <rect x="440" y="290" width="400" height="272" class="box"/>
+  <rect x="440" y="290" width="400" height="32" class="head"/>
+  <text x="454" y="311" class="th">Tournament</text>
+  <text x="454" y="339" class="col">id</text><text x="560" y="339" class="typ">TEXT (uuid)</text><text x="826" y="339" class="tag">PK</text>
+  <text x="454" y="363" class="col">status</text><text x="560" y="363" class="typ">enum</text><text x="826" y="363" class="nul">IN_PROGRESS</text>
+  <text x="826" y="379" class="nul">FINISHED | CANCELLED</text>
+  <text x="454" y="411" class="col">player1Id</text><text x="560" y="411" class="typ">INTEGER</text><text x="826" y="411" class="tag">FK, NULL</text>
+  <text x="454" y="435" class="col">player2Id</text><text x="560" y="435" class="typ">INTEGER</text><text x="826" y="435" class="tag">FK, NULL</text>
+  <text x="454" y="459" class="col">score1</text><text x="560" y="459" class="typ">INTEGER</text><text x="826" y="459" class="nul">NULL</text>
+  <text x="454" y="483" class="col">score2</text><text x="560" y="483" class="typ">INTEGER</text><text x="826" y="483" class="nul">NULL</text>
+  <text x="454" y="507" class="col">winnerId</text><text x="560" y="507" class="typ">INTEGER</text><text x="826" y="507" class="tag">FK, NULL</text>
+  <text x="454" y="531" class="col">createdAt</text><text x="560" y="531" class="typ">TIMESTAMP</text>
+  <text x="454" y="555" class="col">finishedAt</text><text x="560" y="555" class="typ">TIMESTAMP</text><text x="826" y="555" class="nul">NULL</text>
+  <line x1="440" y1="346" x2="840" y2="346" class="sep"/><line x1="440" y1="394" x2="840" y2="394" class="sep"/>
+  <line x1="440" y1="418" x2="840" y2="418" class="sep"/><line x1="440" y1="442" x2="840" y2="442" class="sep"/>
+  <line x1="440" y1="466" x2="840" y2="466" class="sep"/><line x1="440" y1="490" x2="840" y2="490" class="sep"/>
+  <line x1="440" y1="514" x2="840" y2="514" class="sep"/><line x1="440" y1="538" x2="840" y2="538" class="sep"/>
+
+  <!-- Foreign keys to User.id -->
+  <path d="M440,128 C410,128 410,104 382,104" class="fk" marker-end="url(#arrow)"/>
+  <path d="M440,152 C405,152 405,104 382,104" class="fk" marker-end="url(#arrow)"/>
+  <path d="M440,406 C400,406 400,104 382,104" class="fk" marker-end="url(#arrow)"/>
+  <path d="M440,430 C395,430 395,104 382,104" class="fk" marker-end="url(#arrow)"/>
+  <path d="M440,502 C390,502 390,104 382,104" class="fk" marker-end="url(#arrow)"/>
+
+  <!-- Notes: indexes -->
+  <rect x="880" y="60" width="340" height="226" class="box"/>
+  <rect x="880" y="60" width="340" height="32" class="head"/>
+  <text x="894" y="81" class="th">Indexes written by hand in a migration</text>
+  <text x="894" y="112" class="note-b">* User_username_lower_key</text>
+  <text x="894" y="130" class="note">UNIQUE on lower(username): "Leo" and "leo"</text>
+  <text x="894" y="146" class="note">cannot both exist. The chosen case is kept.</text>
+  <text x="894" y="174" class="note-b">Friendship_pair_key</text>
+  <text x="894" y="192" class="note">UNIQUE on (LEAST(requesterId, addresseeId),</text>
+  <text x="894" y="208" class="note">GREATEST(requesterId, addresseeId)): one</text>
+  <text x="894" y="224" class="note">friendship per pair, whatever the direction.</text>
+  <text x="894" y="252" class="note">Prisma cannot express an index on an</text>
+  <text x="894" y="268" class="note">expression: they are not in schema.prisma.</text>
+
+  <!-- Notes: Redis -->
+  <rect x="880" y="310" width="340" height="252" fill="#fff7ed" stroke="#d97706" stroke-width="1"/>
+  <text x="894" y="334" class="note-b">isOnline is NOT stored in the database</text>
+  <text x="894" y="352" class="note">It lives in Redis and is read on demand.</text>
+  <text x="894" y="380" class="note-b">site_online_users (Set of user ids)</text>
+  <text x="894" y="396" class="note">written by chat-service, read by backend</text>
+  <text x="894" y="418" class="note-b">site_user_sockets:&lt;userId&gt; (Set)</text>
+  <text x="894" y="434" class="note">chat-service only (several tabs = one user)</text>
+  <text x="894" y="456" class="note-b">ingame_users (Set)</text>
+  <text x="894" y="472" class="note">written by gamesvc, not read by backend</text>
+  <text x="894" y="494" class="note-b">tournament_events (pub/sub channel)</text>
+  <text x="894" y="510" class="note">published by backend after /finish,</text>
+  <text x="894" y="526" class="note">read by blockchain-service</text>
+</svg>
