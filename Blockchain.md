@@ -27,7 +27,7 @@ Without the wallet's private key, blockchain-service runs in read-only mode: eve
 
 The subject wants tournament scores that are public, permanent and verifiable. A blockchain gives exactly that.
 
-We picked Avalanche because its main chain works like Ethereum. The contract is plain Solidity and we use the usual tools (Hardhat to build and test, ethers to talk to it). Fuji is Avalanche's test network: it behaves like the real one, and the test AVAX you pay fees with is free.
+We picked Avalanche because its main chain works like Ethereum. The contract is plain Solidity and we use the usual tools (Hardhat to compile and deploy, ethers to talk to it). Fuji is Avalanche's test network: it behaves like the real one, and the test AVAX you pay fees with is free.
 
 ---
 
@@ -143,12 +143,11 @@ These go in `infra/.env`:
 | Variable | If left empty | What it's for |
 |---|---|---|
 | `WALLET_PRIVATE_KEY` | read-only mode | the wallet's private key. Never committed, never printed in the logs |
-| `CONTRACT_ADDRESS` | our contract (from `blockchain/deployments/fuji.json`) | use another contract, e.g. one on a local chain |
-| `CHAIN_ID` | taken from the same file | needed when you set `CONTRACT_ADDRESS` (43113 for Fuji, 31337 for a local chain) |
-| `CONTRACT_START_BLOCK` | the deployment block, or 0 if you set `CONTRACT_ADDRESS` without it | with `CONTRACT_ADDRESS`: the block where that contract was deployed |
 | `RPC_URL` | the public Fuji server | use another server |
 
-> **Everything written on our contract stays forever.** To try writes without leaving a trace, use a local chain: `cd blockchain-service && npm run test:integration` does it for you.
+The contract address, chain id and deployment block come from `blockchain/deployments/fuji.json`.
+
+> **Everything written on our contract stays forever.** Never publish a fake result while `WALLET_PRIVATE_KEY` is set.
 
 ---
 
@@ -156,12 +155,10 @@ These go in `infra/.env`:
 
 | What | Command | What it checks |
 |---|---|---|
-| The contract (16 tests) | `cd blockchain && npx hardhat test` | who can write, every rule above, no overwriting, the event, the listing |
-| blockchain-service (82 tests) | `cd blockchain-service && npm test` | message checks, the API, retries, nonces, waiting for blocks, finding transactions |
-| End to end, on a local chain | `cd blockchain-service && npm run test:integration` | real Redis, a local chain and the real service: publish, write, read back through the API, and a clean stop in the middle of a write |
-| The whole stack | `./infra/smoke-test.sh` | `/blockchain/health`, the list, and a broken URL, through nginx |
+| The contract | `cd blockchain && npm run typecheck && npm run build` | TypeScript scripts and Solidity compilation |
+| blockchain-service (3 tests) | `cd blockchain-service && npm test` | message checks (`test/message.test.ts`): finished tournament accepted, other event ignored, bad message rejected |
 
-The CI runs the contract tests and the service tests when their folder changes, and the whole stack when a service, `infra/` or the deployed contract files change. See [[CI]].
+The CI checks `blockchain/` (typecheck and compile) and `blockchain-service/` (typecheck, tests and build) when their folder changes, and builds and starts the whole stack when a service, `infra/` or `blockchain/deployments/` changes. See [[CI]].
 
 Last test with the real wallet (2026-11-21, on our contract): we finished a tournament through the backend, and blockchain-service wrote it ([the transaction](https://testnet.snowtrace.io/tx/0x8825955c88261dcb9650eb1b105243e7643c193c595e89f89bc6f07c9c391c23), block 61424144). The API answered 202, then 200 about 9 seconds later. We sent the same message again: the service skipped it and sent nothing.
 

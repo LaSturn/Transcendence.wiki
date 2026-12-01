@@ -89,12 +89,12 @@
 
   <!-- 5. Blockchain -->
   <rect x="408" y="418" width="440" height="54" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
-  <text x="424" y="441" class="box-title" font-family="Helvetica, Arial, sans-serif">Blockchain <tspan font-weight="400">(typecheck, 16 contract tests)</tspan></text>
+  <text x="424" y="441" class="box-title" font-family="Helvetica, Arial, sans-serif">Blockchain <tspan font-weight="400">(typecheck, compile)</tspan></text>
   <text x="424" y="460" class="caption" font-family="Helvetica, Arial, sans-serif">runs if blockchain/ changed</text>
 
   <!-- 6. Blockchain service -->
   <rect x="408" y="484" width="440" height="54" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
-  <text x="424" y="507" class="box-title" font-family="Helvetica, Arial, sans-serif">Blockchain service <tspan font-weight="400">(typecheck, unit tests, build)</tspan></text>
+  <text x="424" y="507" class="box-title" font-family="Helvetica, Arial, sans-serif">Blockchain service <tspan font-weight="400">(typecheck, tests, build)</tspan></text>
   <text x="424" y="526" class="caption" font-family="Helvetica, Arial, sans-serif">runs if blockchain-service/ changed</text>
 
   <!-- 7. Docker stack (expanded yellow box with 4 steps in a row) -->
@@ -119,8 +119,8 @@
 
   <!-- Docker stack step 3 -->
   <rect x="688" y="606" width="136" height="52" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
-  <text x="756" y="628" text-anchor="middle" class="step-bold" font-family="Helvetica, Arial, sans-serif">smoke-test.sh</text>
-  <text x="756" y="644" text-anchor="middle" class="step-txt" font-family="Helvetica, Arial, sans-serif">(18 checks via nginx)</text>
+  <text x="756" y="628" text-anchor="middle" class="step-bold" font-family="Helvetica, Arial, sans-serif">curl via nginx</text>
+  <text x="756" y="644" text-anchor="middle" class="step-txt" font-family="Helvetica, Arial, sans-serif">/ &amp; /blockchain/health</text>
 
   <!-- Step 3 -> Step 4 -->
   <line x1="824" y1="632" x2="842" y2="632" class="arrow-amber" marker-end="url(#arr-amber)"/>

@@ -116,7 +116,7 @@ The first time you run `make`, it copies `infra/.env.example` to `infra/.env` an
 | `JWT_SECRET` | backend, gamesvc, chat-service | signs the login cookie. Required: compose won't start without it |
 | `INTERNAL_SECRET` | backend, gamesvc | protects the internal routes. Required too |
 | `WALLET_PRIVATE_KEY` | blockchain-service | empty means read-only. Only the wallet owner sets it |
-| `CONTRACT_ADDRESS`, `CHAIN_ID`, `CONTRACT_START_BLOCK`, `RPC_URL` | blockchain-service | only for development, to use another contract (e.g. on a local chain). Leave empty for ours |
+| `RPC_URL` | blockchain-service | optional custom Avalanche Fuji RPC endpoint. Leave empty to use the public Fuji RPC |
 
 `infra/.env` is ignored by git, and the CI fails if someone commits a `.env` file. If you need a new secret by hand: `openssl rand -hex 32`.
 
@@ -149,7 +149,7 @@ The first time you run `make`, it copies `infra/.env.example` to `infra/.env` an
 
 ## CI
 
-Every pull request to `develop` or `main`, and every merge on them, runs the CI. When a service or `infra/` changes, it builds the stack, starts it and runs a smoke test. Everything is on the [[CI]] page.
+Every pull request to `develop` or `main`, and every merge on them, runs the CI. When a service, `infra/` or `blockchain/deployments/` changes, it builds the stack, starts it and checks that nginx answers on `/` and `/blockchain/health`. Everything is on the [[CI]] page.
 
 ---
 
