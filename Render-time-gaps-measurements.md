@@ -197,10 +197,6 @@ case tickAt := <-ticker.C:
 
 
 ```
-`line`
-```go
-gamesvc/engine/gameloop.go
-```
 
 `gamesvc/models/gameModels-utils.go`
 `line 11` `func (m *Match) BroadcastGameState(tick uint64) {`
