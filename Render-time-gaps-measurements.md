@@ -603,8 +603,15 @@ interpolation delay ≈ one server tick + excess P95 gap
                    ≈ 16.7 ms + (143.5 ms − 16.7 ms)
                    ≈ 143.5 ms
 ```
-Which is the justification behind 
+Which is the justification behind:
 `frontend/src/features/game/game/game.ts:80`
 ```ts
 const INTERPOLATION_DELAY_MS: number = 144; //Documented in Wiki
 ```
+However, 144ms of rendering delay adds a significant gaps between the client and the server. The ball disappears long before reaching the wall in case of a goal.
+
+After more testing:
+```ts
+const INTERPOLATION_DELAY_MS: number = 144/4; // approx. 36ms or 2 server ticks
+```
+Felt less frustrating, smooths the game in the case of light lags and the ball at least passes the paddle if a goal is scored. In memory of the work done, the `144/4` notation stayed in the code.
