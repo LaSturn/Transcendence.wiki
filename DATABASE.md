@@ -86,7 +86,7 @@ The transaction hash is **not** stored: the blockchain-service finds it on the c
 
 ## Online status is NOT stored here
 
-`isOnline` is deliberately **not** a column. It is a temporary value that lives in **Redis**, written by the chat-service when a user has at least one open chat socket. The NestJS backend reads it on demand (`SMISMEMBER site_online_users <id>`) when it serves a friends list, a profile or a search result. The keys and channels are described on the [Redis](Redis) page.
+`isOnline` and `isInGame` are deliberately **not** columns. They are temporary values that live in **Redis**. `isOnline` comes from the Set `site_online_users`, written by the chat-service when a user has at least one open chat socket. `isInGame` comes from the Set `ingame_users`, written by gamesvc: a player is added when a match starts and removed when it ends. The NestJS backend reads both on demand (one `SMISMEMBER` per Set) when it serves a friends list (`isOnline` is also read for a profile or a search result). The keys and channels are described on the [Redis](Redis) page.
 
 ## User object exposed to the frontend
 
@@ -114,5 +114,6 @@ type Friend = {
   username: string;
   avatarUrl: string;
   isOnline: boolean;  // read from Redis, false if Redis is unreachable
+  isInGame: boolean;  // read from Redis, false if Redis is unreachable
 };
 ```

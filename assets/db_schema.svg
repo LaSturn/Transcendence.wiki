@@ -108,7 +108,7 @@
   <text x="894" y="418" class="note-b">site_user_sockets:&lt;userId&gt; (Set)</text>
   <text x="894" y="434" class="note">chat-service only (several tabs = one user)</text>
   <text x="894" y="456" class="note-b">ingame_users (Set)</text>
-  <text x="894" y="472" class="note">written by gamesvc, not read by backend</text>
+  <text x="894" y="472" class="note">written by gamesvc, read by backend (isInGame)</text>
   <text x="894" y="494" class="note-b">tournament_events (pub/sub channel)</text>
   <text x="894" y="510" class="note">published by backend after /finish,</text>
   <text x="894" y="526" class="note">read by blockchain-service</text>
