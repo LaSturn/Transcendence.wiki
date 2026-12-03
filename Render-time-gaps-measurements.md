@@ -591,7 +591,7 @@ index-LuFvgvN4.js:3181:9535
 
 ## Conclusion
 
-During active play, both phones are receiving consecutive server ticks, and the server is producing them at roughly 60 Hz. The matching ~3-second gaps are the intentional between-point countdown. There are no unexplained multi-second stalls in this capture.
+During active play, both phones are receiving consecutive server ticks, and the server is producing them at roughly 60 Hz. The framerate on both test phones were showing a stable 60 FPS count, even during jittering. The matching ~3-second gaps are the intentional between-point countdown. There are no unexplained multi-second stalls in this capture.
 Phone 2 does show occasional 50–150 ms gaps between callbacks, while the corresponding server snapshots are only ~16–17 ms apart.
 
 That suggests some short-term jitter after the server timestamps the state—network delivery, buffering, or browser message scheduling—but it doesn’t identify which. The overall arrival average is still about 16.7 ms, so the delayed intervals are compensated by shorter ones; no server ticks appear to be skipped.
