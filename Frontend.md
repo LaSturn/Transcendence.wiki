@@ -3,12 +3,16 @@
 ## Documentation
 
 - [[Frontend — Installation et lancement local]]
+- [[Frontend — Technical Resources]]
 
+## Architecture Diagrams
 
-## Shema
+- [[Frontend — Navigation flow diagram]]
+- [[Frontend — System Architecture]]
+- [[Frontend — Component Architecture]]
+- [[Frontend — Presence and Polling]]
+- [[Frontend — Game Integration]]
 
-- [[Frontend — navigation flow diagram]]
-
-## Game responsive frontend
+## Responsive Game Design
 
 - [[Phaser game config]]
