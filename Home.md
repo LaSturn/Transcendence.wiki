@@ -8,6 +8,7 @@
 - [[Qu'est-ce que Redis ?|Redis]]
 - [[DATABASE]]
 - [[Frontend]]
+- [[Chat]]: real-time private messaging, authentication and Redis presence
 - [[Pong Game engine]]
 
 ## Guides
