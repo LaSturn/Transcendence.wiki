@@ -31,6 +31,41 @@ We picked Avalanche because its main chain works like Ethereum. The contract is 
 
 ---
 
+## Try the API
+
+Copy and paste, with the stack running (`make`). `-k` accepts the local self-signed certificate. What each answer means: [Reading the results](#reading-the-results).
+
+Valid requests:
+
+```bash
+curl -k https://localhost:8443/blockchain/health
+curl -k "https://localhost:8443/blockchain/tournaments?limit=5"
+curl -k "https://localhost:8443/blockchain/tournaments?limit=5&offset=5"
+curl -k "https://localhost:8443/blockchain/tournaments?player=38"
+curl -k https://localhost:8443/blockchain/tournaments/22ed9988-3b6d-4088-bc32-08cf9f8bb9a3
+```
+
+Invalid requests, with the expected answer:
+
+```bash
+curl -k https://localhost:8443/blockchain/tournaments/abc                                   # 400 Not a tournament UUID
+curl -k https://localhost:8443/blockchain/tournaments/00000000-0000-4000-8000-000000000000  # 404 Tournament not recorded
+curl -k "https://localhost:8443/blockchain/tournaments?limit=99"                            # 400 limit must be between 1 and 50
+curl -k "https://localhost:8443/blockchain/tournaments?player=0"                            # 400 player must be a positive user id
+curl -k -X POST https://localhost:8443/blockchain/health                                    # 405 Method not allowed
+curl -k https://localhost:8443/blockchain/nope                                              # 404 Not found
+```
+
+Rate limit (nginx, 10 requests per second, burst of 20): 40 requests sent at once. About 20 answer `400`, the rest `429` (the exact split depends on the machine). The bad UUID is rejected before any call to the chain.
+
+```bash
+for i in $(seq 1 40); do
+  curl -k -s -o /dev/null -w "%{http_code}\n" https://localhost:8443/blockchain/tournaments/abc &
+done; wait
+```
+
+---
+
 ## The contract
 
 The file is `blockchain/contracts/TournamentScores.sol` (Solidity 0.8.28). It stores one result per tournament: the final, with both players.
